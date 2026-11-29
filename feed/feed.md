@@ -1,29 +1,31 @@
 # Crypto OS 브리핑 피드
 
-- 생성: 2026-11-30 07:47 KST (UTC 2026-11-29T22:47:14.885Z)
-- 다음 갱신 예상: 2026-11-30T00:47:14.885Z 까지. 이 시각이 지났으면 피드가 멈춘 것.
-- 시장: **neutral** · BTC 24h 0.35% · 7d -2.38% · 24h 상승 8/15
+- 생성: 2026-11-30 08:47 KST (UTC 2026-11-29T23:47:14.532Z)
+- 다음 갱신 예상: 2026-11-30T01:47:14.532Z 까지. 이 시각이 지났으면 피드가 멈춘 것.
+- 시장: **risk_off** · BTC 24h -0.03% · 7d -2.81% · 24h 상승 5/15
 - 스테이블코인 공급: 282.1B USD · 1일 0.07% · 7일 -0.38%
-- 큰 지갑 이동(이더리움, 1M USD 이상): 2건 · 거래소로 0.0M · 거래소에서 0.0M
-  - 22:12Z Wintermute 4 → 0x57483d84 · ETH 1.0M USD
-  - 22:11Z Wintermute 4 → 0xd59d7a96 · ETH 2.2M USD
+- 큰 지갑 이동(이더리움, 1M USD 이상): 4건 · 거래소로 0.0M · 거래소에서 0.0M
+  - 23:41Z Jump Trading → 0xc7d3c880 · USDT 1.2M USD
+  - 23:36Z Wintermute 4 → 0x57483d84 · ETH 1.0M USD
+  - 23:34Z Wintermute 4 ← 0xa1abfa21 · ETH 1.9M USD
+  - 23:12Z Wintermute 4 → 0xeae7380d · ETH 3.1M USD
 - 고래 이동은 OS 위험 검사 대상 아님 · OS Smart Money는 이 피드에 미포함
 - 분석 참고용 데이터입니다. 매매 신호나 투자 권유가 아닙니다.
 
 | 종목 | 품질 | 가격 | 24h | 7d | RSI | BB위치 | 지금 롱 진입 | 지금 롱 청산 | 지금 숏 진입 | HL 현물 | HL 선물 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| BTCUSDT | ok | 59505.9 | 0.35% | -2.38% | 47.37 | 0.48 | — | ema | ema, bounce_fade | UBTC/USDC (-0.40%) | BTC (-0.34%, OI -1.77%) |
-| ETHUSDT | ok | 1642.77 | -0.08% | -4.51% | 45.14 | 0.41 | — | ema | ema, bounce_fade | UETH/USDC (-0.51%) | ETH (-0.45%, OI -1.46%) |
-| SOLUSDT | ok | 70.76 | 0.63% | 0.40% | 45.35 | 0.42 | — | — | bounce_fade | USOL/USDC (-0.72%) | SOL (-0.69%, OI -0.38%) |
-| HYPEUSDT | ok | 63.9 | 2.03% | 1.91% | 50.29 | 0.54 | — | ema | ema, bounce_fade | HYPE/USDC (-0.59%) | HYPE (-0.64%, OI -0.34%) |
-| ZROUSDT | ok | 1.121 | 5.86% | -5.48% | 62.76 | 0.77 | — | ema, rsi | ema, rsi, bounce_fade | — | ZRO (-1.07%, OI -0.57%) |
-| ZECUSDT | ok | 730.9 | 2.00% | -8.25% | 49.90 | 0.54 | — | ema | ema, bounce_fade | — | ZEC (-1.36%, OI 2.12%) |
-| XMRUSDT | ok | 401.79 | -5.63% | -18.67% | 33.20 | -0.13 | bb | — | — (과매도) | — | XMR (0.54%, OI 0.34%) |
-| NEARUSDT | ok | 2.93 | -0.20% | -2.17% | 44.56 | 0.40 | — | ema | ema, bounce_fade | — | NEAR (-1.29%, OI -0.11%) |
-| WLFIUSDT | ok | 0.0161 | -3.01% | -63.33% | 33.68 | 0.23 | ema, rsi | — | — (과매도) | — | WLFI (0.04%, OI -0.91%) |
-| XRPUSDT | ok | 0.9328 | -0.55% | 0.73% | 44.06 | 0.42 | — | — | bounce_fade | — | XRP (-0.44%, OI -0.01%) |
-| LITUSDT | ok | 2.7833 | 9.93% | 17.66% | 60.29 | 0.68 | — | rsi | rsi, bounce_fade | — | LIT (-0.18%, OI 1.43%) |
-| PUMPUSDT | ok | 0.002616 | 3.19% | 1.24% | 51.96 | 0.58 | — | ema | ema, bounce_fade | — | PUMP (-0.46%, OI 0.70%) |
-| TRUMPUSDT | ok | 0.707 | -6.11% | -20.74% | 31.25 | -0.06 | bb | macd | macd, breakdown (과매도) | — | TRUMP (-1.73%, OI 2.14%) |
-| UNIUSDT | ok | 4.605 | -1.37% | -2.37% | 40.37 | 0.23 | — | — | bounce_fade | — | UNI (-0.98%, OI 0.11%) |
-| kPEPEUSDT | ok | 0.003416 | 2.15% | 0.32% | 47.20 | 0.51 | — | — | bounce_fade | — | kPEPE (-0.18%) |
+| BTCUSDT | ok | 59400 | -0.03% | -2.81% | 45.88 | 0.44 | — | — | bounce_fade | UBTC/USDC (0.78%) | BTC (0.87%, OI -0.49%) |
+| ETHUSDT | ok | 1639.49 | -0.49% | -4.64% | 43.67 | 0.36 | — | — | bounce_fade | UETH/USDC (0.79%) | ETH (0.83%, OI -0.54%) |
+| SOLUSDT | ok | 70.52 | -0.16% | 0.24% | 43.23 | 0.36 | — | macd | macd, bounce_fade | USOL/USDC (0.96%) | SOL (0.99%, OI -0.96%) |
+| HYPEUSDT | ok | 63.91 | 1.74% | 2.29% | 50.36 | 0.54 | — | — | — | HYPE/USDC (2.26%) | HYPE (2.28%, OI 2.37%) |
+| ZROUSDT | ok | 1.113 | 4.90% | -5.03% | 58.89 | 0.70 | — | — | bounce_fade | — | ZRO (1.43%, OI -0.02%) |
+| ZECUSDT | ok | 725.83 | 1.07% | -8.37% | 47.05 | 0.47 | — | — | bounce_fade | — | ZEC (2.87%, OI 1.28%) |
+| XMRUSDT | ok | 403.84 | -6.89% | -18.28% | 35.67 | 0.03 | — | — | — | — | XMR (1.24%, OI 1.02%) |
+| NEARUSDT | ok | 2.905 | -1.73% | -2.29% | 40.80 | 0.25 | — | — | bounce_fade | — | NEAR (1.44%, OI -0.12%) |
+| WLFIUSDT | ok | 0.0161 | -5.85% | -63.24% | 33.68 | 0.26 | — | — | — (과매도) | — | WLFI (-4.52%, OI -2.45%) |
+| XRPUSDT | ok | 0.9295 | -1.17% | 0.49% | 41.48 | 0.35 | — | — | bounce_fade | — | XRP (0.83%, OI -0.29%) |
+| LITUSDT | ok | 2.7892 | 9.55% | 19.20% | 60.88 | 0.67 | — | — | — | — | LIT (2.05%, OI 0.09%) |
+| PUMPUSDT | ok | 0.00261 | 2.23% | 1.64% | 50.95 | 0.55 | — | — | bounce_fade | — | PUMP (1.65%, OI -0.33%) |
+| TRUMPUSDT | ok | 0.699 | -7.66% | -21.28% | 28.84 | -0.09 | bb | — | — (과매도) | — | TRUMP (0.36%, OI 0.14%) |
+| UNIUSDT | ok | 4.574 | -2.06% | -2.31% | 37.37 | 0.13 | — | macd | macd, bounce_fade | — | UNI (1.35%, OI -1.16%) |
+| LINKUSDT | ok | 9.056 | -0.02% | 3.03% | 39.02 | 0.01 | — | macd | macd, bounce_fade | — | LINK (0.85%) |
