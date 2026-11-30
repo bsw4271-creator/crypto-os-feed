@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-11-30T13:47:20.460Z",
+ "generated_at": "2026-11-30T14:47:23.119Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -20,6 +20,19 @@
    "published_at": "2026-11-30T13:30:04.265Z",
    "tickers": [],
    "first_seen_at": "2026-11-30T13:47:20.460Z",
+   "is_new": false
+  },
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "입출금",
+   "title": "테조스(XTZ) 입출금 일시 중지 안내",
+   "url": "https://feed.bithumb.com/notice/1655941",
+   "published_at": "2026-11-30T13:23:28.000Z",
+   "tickers": [
+    "XTZ"
+   ],
+   "first_seen_at": "2026-11-30T14:47:23.119Z",
    "is_new": true
   },
   {
@@ -397,18 +410,6 @@
     "SEI"
    ],
    "first_seen_at": "2026-11-24T01:47:14.411Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "listing",
-   "title": "Binance Will Launch Stock Options on Anthropic (ANT)",
-   "url": "https://www.binance.com/en/support/announcement/b3eb06ad744b4398911a103d94d288c6",
-   "published_at": "2026-11-23T14:17:00.744Z",
-   "tickers": [
-    "ANT"
-   ],
-   "first_seen_at": "2026-11-23T14:47:15.600Z",
    "is_new": false
   }
  ],
