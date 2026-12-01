@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-01T00:20:14.839Z",
+ "updated_at": "2026-12-01T12:11:02.793Z",
  "r_unit_pct_of_equity": 5,
  "r_definition": "r_multiple = 순손익(수수료·펀딩 차감) ÷ 계획 위험액(|평균 진입가 - 손절가| × 최대 보유 수량)",
  "counted_trades": 46,
@@ -141,11 +141,7 @@
  "lesson_candidates": [
   {
    "loss_cause": "sentiment_wrong",
-   "count_30d": 6
-  },
-  {
-   "loss_cause": "regime_wrong",
-   "count_30d": 3
+   "count_30d": 5
   },
   {
    "loss_cause": "other",
@@ -165,7 +161,7 @@
   "circuit_breaker": false,
   "breaker_until": null,
   "last_breaker_at": null,
-  "sampled_at": "2026-12-01T00:20:14.839Z"
+  "sampled_at": "2026-12-01T12:11:02.793Z"
  },
  "data_issues": {
   "trades_without_entry_msg": 0,
