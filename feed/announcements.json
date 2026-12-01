@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-01T02:47:16.237Z",
+ "generated_at": "2026-12-01T03:47:15.289Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,21 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 2,
+ "new_count": 1,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "입출금",
+   "title": "베로나(VERONA) 입출금 일시 중지 안내 (12/01 오후 7시~)",
+   "url": "https://feed.bithumb.com/notice/1655985",
+   "published_at": "2026-12-01T03:00:00.000Z",
+   "tickers": [
+    "VERONA"
+   ],
+   "first_seen_at": "2026-12-01T03:47:15.289Z",
+   "is_new": true
+  },
   {
    "source": "binance",
    "kind": "listing",
@@ -20,7 +33,7 @@
    "published_at": "2026-12-01T02:30:09.007Z",
    "tickers": [],
    "first_seen_at": "2026-12-01T02:47:16.237Z",
-   "is_new": true
+   "is_new": false
   },
   {
    "source": "bithumb",
@@ -101,7 +114,7 @@
    "published_at": "2026-11-30T03:30:18.860Z",
    "tickers": [],
    "first_seen_at": "2026-12-01T02:47:16.237Z",
-   "is_new": true
+   "is_new": false
   },
   {
    "source": "binance",
@@ -402,21 +415,6 @@
     "0G"
    ],
    "first_seen_at": "2026-11-24T06:47:14.432Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "listing",
-   "category": "마켓 추가",
-   "title": "오로치네트워크(ON), 생텀(SANC), 서브스퀴드(SQD) 원화 마켓 추가 (SQD 거래 오픈 오후 11시 예정)",
-   "url": "https://feed.bithumb.com/notice/1655795",
-   "published_at": "2026-11-24T03:45:35.000Z",
-   "tickers": [
-    "ON",
-    "SANC",
-    "SQD"
-   ],
-   "first_seen_at": "2026-11-24T03:47:14.758Z",
    "is_new": false
   }
  ],
