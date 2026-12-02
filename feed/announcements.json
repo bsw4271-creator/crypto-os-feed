@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-02T02:47:22.992Z",
+ "generated_at": "2026-12-02T03:47:15.576Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -14,6 +14,19 @@
  "items": [
   {
    "source": "bithumb",
+   "kind": "listing",
+   "category": "마켓 추가",
+   "title": "블레스(BLESS) 원화 마켓 추가",
+   "url": "https://feed.bithumb.com/notice/1655992",
+   "published_at": "2026-12-02T03:23:04.000Z",
+   "tickers": [
+    "BLESS"
+   ],
+   "first_seen_at": "2026-12-02T03:47:15.576Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
    "kind": "notice",
    "category": "입출금",
    "title": "만트라(MANTRA) 출금 일시 중지 안내 (12/02 오후 6시~)",
@@ -23,7 +36,7 @@
     "MANTRA"
    ],
    "first_seen_at": "2026-12-02T02:47:22.992Z",
-   "is_new": true
+   "is_new": false
   },
   {
    "source": "bithumb",
@@ -383,26 +396,6 @@
     "BABY"
    ],
    "first_seen_at": "2026-11-25T09:47:15.060Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "listing",
-   "title": "Binance Will Add 5 bStocks Tokenized Securities as Collateral Asset - 2026-11-25",
-   "url": "https://www.binance.com/en/support/announcement/bbad3eb0d13f4a90954a38797b9077de",
-   "published_at": "2026-11-25T03:30:04.814Z",
-   "tickers": [],
-   "first_seen_at": "2026-11-25T03:47:14.451Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "listing",
-   "title": "Binance Exchange Adds New bStocks Trading Pairs on Binance Spot/Convert and Extends Zero Maker Fee Promotion - 2026-11-25",
-   "url": "https://www.binance.com/en/support/announcement/94eb40096c2d44179a3e48fd4e5bf3d4",
-   "published_at": "2026-11-25T03:00:08.231Z",
-   "tickers": [],
-   "first_seen_at": "2026-11-25T03:47:14.451Z",
    "is_new": false
   }
  ],
