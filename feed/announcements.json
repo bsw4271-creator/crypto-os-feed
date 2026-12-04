@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-04T08:47:16.382Z",
+ "generated_at": "2026-12-04T09:47:20.569Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,21 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 1,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "안내",
+   "title": "퓨저니스트(ACE) 토큰 스왑 지원 예정 안내",
+   "url": "https://feed.bithumb.com/notice/1656039",
+   "published_at": "2026-12-04T08:30:00.000Z",
+   "tickers": [
+    "ACE"
+   ],
+   "first_seen_at": "2026-12-04T09:47:20.569Z",
+   "is_new": true
+  },
   {
    "source": "bithumb",
    "kind": "delisting",
@@ -397,32 +410,6 @@
     "AKT"
    ],
    "first_seen_at": "2026-11-30T02:47:22.215Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "notice",
-   "category": "입출금",
-   "title": "콘엑스(XPLA) 입출금 일시 중지 안내 (12/01 재개)",
-   "url": "https://feed.bithumb.com/notice/1655890",
-   "published_at": "2026-11-27T09:20:00.000Z",
-   "tickers": [
-    "XPLA"
-   ],
-   "first_seen_at": "2026-11-27T10:47:14.585Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "listing",
-   "category": "이벤트",
-   "title": "총 3.4억원 상당, 비트웨이(BTW) 원화마켓 추가 기념 에어드랍 이벤트",
-   "url": "https://feed.bithumb.com/notice/1655889",
-   "published_at": "2026-11-27T09:08:35.000Z",
-   "tickers": [
-    "BTW"
-   ],
-   "first_seen_at": "2026-11-27T09:47:14.792Z",
    "is_new": false
   }
  ],
