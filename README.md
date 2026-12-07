@@ -6,6 +6,7 @@ Crypto OS의 **공개 브리핑 피드**입니다. 그록봇 등 AI가 링크 �
 - 피드(표): https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/feed/feed.md
 - 거래소 공지(JSON): https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/feed/announcements.json
 - 매매 규칙서: https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/rules.md
+- LP 헷지 규칙서: https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/lp_hedge_rules.md
 
 ## 담는 것 / 담지 않는 것
 - 담는 것: 바이낸스 현물 공개 시세로 계산한 1시간 봉 지표(RSI·MACD·볼린저·EMA/SMA), 24시간·7일 등락, 모의매매 4가지 전략의 현재 신호, 단순 시장 국면, **데이터 품질 표시**
