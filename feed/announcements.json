@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-07T03:28:14.386Z",
+ "generated_at": "2026-12-07T03:47:15.494Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,21 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 1,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "입출금",
+   "title": "캐스퍼(CSPR) 입출금 일시 중지 안내 (12/08 오후 6시~)",
+   "url": "https://feed.bithumb.com/notice/1656052",
+   "published_at": "2026-12-07T03:30:00.000Z",
+   "tickers": [
+    "CSPR"
+   ],
+   "first_seen_at": "2026-12-07T03:47:15.494Z",
+   "is_new": true
+  },
   {
    "source": "bithumb",
    "kind": "notice",
@@ -388,16 +401,6 @@
    "published_at": "2026-11-30T07:00:00.000Z",
    "tickers": [],
    "first_seen_at": "2026-11-30T07:47:17.659Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "listing",
-   "title": "Binance Will Add TTWOB bStocks Tokenized Securities as Collateral Asset - 2026-11-30",
-   "url": "https://www.binance.com/en/support/announcement/af27d587264a480d85166b57f3460868",
-   "published_at": "2026-11-30T03:30:18.860Z",
-   "tickers": [],
-   "first_seen_at": "2026-12-01T02:47:16.237Z",
    "is_new": false
   }
  ],
