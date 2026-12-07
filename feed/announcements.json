@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-07T12:47:16.856Z",
+ "generated_at": "2026-12-07T13:47:17.411Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -415,29 +415,6 @@
     "ATOM"
    ],
    "first_seen_at": "2026-12-01T00:47:17.331Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "listing",
-   "title": "Binance Exchange Adds New Tencent, Minimax, and Z.AI bStocks Trading Pairs on Binance Spot/Convert and Extends Zero Maker Fee Promotion - 2026-12-01",
-   "url": "https://www.binance.com/en/support/announcement/f0af5f4dd2864cd288b8b74ce01952f5",
-   "published_at": "2026-11-30T13:30:04.265Z",
-   "tickers": [],
-   "first_seen_at": "2026-11-30T13:47:20.460Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "notice",
-   "category": "입출금",
-   "title": "테조스(XTZ) 입출금 일시 중지 안내 (12/01 재개)",
-   "url": "https://feed.bithumb.com/notice/1655941",
-   "published_at": "2026-11-30T13:23:28.000Z",
-   "tickers": [
-    "XTZ"
-   ],
-   "first_seen_at": "2026-11-30T14:47:23.119Z",
    "is_new": false
   }
  ],
