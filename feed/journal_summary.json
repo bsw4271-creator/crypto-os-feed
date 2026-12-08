@@ -1,8 +1,8 @@
 {
- "updated_at": "2026-12-07T04:36:23.132Z",
+ "updated_at": "2026-12-08T00:46:02.738Z",
  "r_unit_pct_of_equity": 5,
  "r_definition": "r_multiple = 순손익(수수료·펀딩 차감) ÷ 계획 위험액(|평균 진입가 - 손절가| × 최대 보유 수량)",
- "counted_trades": 51,
+ "counted_trades": 56,
  "cells": [
   {
    "setup": "bounce_fade",
@@ -71,6 +71,19 @@
   },
   {
    "setup": "pullback",
+   "regime": "range",
+   "n_live": 2,
+   "win_rate": 0,
+   "win_rate_ci_low": 0,
+   "breakeven_win_rate": null,
+   "avg_r_net": -0.395,
+   "last10_avg_r": null,
+   "tier": "explore",
+   "median_hours_to_profit": null,
+   "top_loss_cause": "regime_wrong"
+  },
+  {
+   "setup": "pullback",
    "regime": "up",
    "n_live": 2,
    "win_rate": 0,
@@ -98,18 +111,26 @@
   {
    "setup": "trend",
    "regime": "range",
-   "n_live": 8,
-   "win_rate": 0.25,
-   "win_rate_ci_low": 0.071,
-   "breakeven_win_rate": 0.691,
-   "avg_r_net": -0.354,
-   "last10_avg_r": null,
+   "n_live": 11,
+   "win_rate": 0.182,
+   "win_rate_ci_low": 0.051,
+   "breakeven_win_rate": 0.734,
+   "avg_r_net": -0.515,
+   "last10_avg_r": -0.454,
    "tier": "explore",
    "median_hours_to_profit": null,
    "top_loss_cause": "regime_wrong"
   }
  ],
  "loss_patterns": {
+  "pullback": [
+   {
+    "feature": "side",
+    "value": "long",
+    "count": 4,
+    "of": 4
+   }
+  ],
   "bounce_fade": [
    {
     "feature": "side",
@@ -126,51 +147,49 @@
   ],
   "trend": [
    {
-    "feature": "loss_cause",
-    "value": "regime_wrong",
-    "count": 7,
-    "of": 10
-   },
-   {
     "feature": "regime",
     "value": "range",
-    "count": 6,
-    "of": 10
+    "count": 9,
+    "of": 13
+   },
+   {
+    "feature": "loss_cause",
+    "value": "regime_wrong",
+    "count": 9,
+    "of": 13
    },
    {
     "feature": "side",
     "value": "long",
-    "count": 6,
-    "of": 10
-   },
-   {
-    "feature": "time_kst",
-    "value": "18-24시",
-    "count": 5,
-    "of": 10
+    "count": 8,
+    "of": 13
    }
   ]
  },
  "lesson_candidates": [
   {
    "loss_cause": "other",
-   "count_30d": 3
+   "count_30d": 4
+  },
+  {
+   "loss_cause": "regime_wrong",
+   "count_30d": 6
   }
  ],
  "post_exit": {
   "hours": 12,
-  "checked": 50,
-  "stops_checked": 21,
+  "checked": 55,
+  "stops_checked": 23,
   "stops_then_target": 7,
-  "stops_then_target_share": 0.333,
-  "median_mfe_r_after_stop": 1.533
+  "stops_then_target_share": 0.304,
+  "median_mfe_r_after_stop": 0.415
  },
  "account": {
-  "drawdown_from_peak_pct": 8.537,
+  "drawdown_from_peak_pct": 11.067,
   "circuit_breaker": false,
   "breaker_until": null,
   "last_breaker_at": null,
-  "sampled_at": "2026-12-07T04:36:23.132Z"
+  "sampled_at": "2026-12-08T00:46:02.738Z"
  },
  "data_issues": {
   "trades_without_entry_msg": 0,
