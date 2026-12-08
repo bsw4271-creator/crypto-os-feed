@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-08T02:47:15.278Z",
+ "generated_at": "2026-12-08T03:47:25.151Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,18 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 1,
  "items": [
+  {
+   "source": "binance",
+   "kind": "delisting",
+   "title": "Binance Will Delist GLMR, GNS, HEI, MOVR on 2026-12-22",
+   "url": "https://www.binance.com/en/support/announcement/a9b5f94d2f3b4c8c9acf1ce01aae75de",
+   "published_at": "2026-12-08T03:00:11.092Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-08T03:47:25.151Z",
+   "is_new": true
+  },
   {
    "source": "bithumb",
    "kind": "notice",
@@ -392,19 +402,6 @@
     "KAT"
    ],
    "first_seen_at": "2026-12-01T07:47:15.260Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "notice",
-   "category": "입출금",
-   "title": "베로나(VERONA) 입출금 일시 중지 안내 (12/02 재개)",
-   "url": "https://feed.bithumb.com/notice/1655985",
-   "published_at": "2026-12-01T03:00:00.000Z",
-   "tickers": [
-    "VERONA"
-   ],
-   "first_seen_at": "2026-12-01T03:47:15.289Z",
    "is_new": false
   }
  ],
