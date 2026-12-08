@@ -1,32 +1,32 @@
 # Crypto OS 브리핑 피드
 
-- 생성: 2026-12-08 23:47 KST (UTC 2026-12-08T14:47:15.321Z)
-- 다음 갱신 예상: 2026-12-08T16:47:15.321Z 까지. 이 시각이 지났으면 피드가 멈춘 것.
-- 시장: **neutral** · BTC 24h 2.17% · 7d -21.46% · 24h 상승 8/15
-- 스테이블코인 공급: 281.7B USD · 1일 0.68% · 7일 0.24%
-- 큰 지갑 이동(이더리움, 1M USD 이상): 6건 · 거래소로 0.0M · 거래소에서 0.0M
-  - 14:31Z Wintermute 4 → 0x5392bd00 · USDC 1.4M USD
-  - 14:26Z Wintermute 4 → 0x51c72848 · WBTC 1.2M USD
-  - 14:25Z Wintermute 4 → 0x6c3745d3 · USDT 2.0M USD
-  - 14:23Z Wintermute 4 → 0xbc8a0f5e · ETH 1.6M USD
-  - 14:03Z Wintermute 4 ← 0x51c72848 · WBTC 1.6M USD
+- 생성: 2026-12-09 00:47 KST (UTC 2026-12-08T15:47:16.101Z)
+- 다음 갱신 예상: 2026-12-08T17:47:16.101Z 까지. 이 시각이 지났으면 피드가 멈춘 것.
+- 시장: **neutral** · BTC 24h 0.36% · 7d -23.57% · 24h 상승 8/15
+- 스테이블코인 공급: 281.8B USD · 1일 0.73% · 7일 0.28%
+- 큰 지갑 이동(이더리움, 1M USD 이상): 5건 · 거래소로 0.0M · 거래소에서 0.0M
+  - 15:36Z Wintermute 4 → 0x5392bd00 · USDC 2.1M USD
+  - 15:20Z Wintermute 4 ← 0x4c3bf47d · USDC 1.2M USD
+  - 15:15Z Wintermute 4 → 0xd59d7a96 · ETH 1.1M USD
+  - 15:07Z Wintermute 4 → 0xeae7380d · USDT 1.1M USD
+  - 15:00Z Wintermute 4 ← 0x037741ef · USDT 1.2M USD
 - 고래 이동은 OS 위험 검사 대상 아님 · OS Smart Money는 이 피드에 미포함
 - 분석 참고용 데이터입니다. 매매 신호나 투자 권유가 아닙니다.
 
 | 종목 | 품질 | 가격 | 24h | 7d | RSI | BB위치 | 지금 롱 진입 | 지금 롱 청산 | 지금 숏 진입 | HL 현물 | HL 선물 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| BTCUSDT | ok | 47633.1 | 2.17% | -21.46% | 54.76 | 0.63 | — | macd | macd | UBTC/USDC (-1.67%) | BTC (-1.71%, OI -0.16%) |
-| ETHUSDT | ok | 1446.92 | -0.62% | -15.08% | 48.89 | 0.51 | — | ema | ema, bounce_fade | UETH/USDC (-1.82%) | ETH (-1.86%, OI -1.23%) |
-| SOLUSDT | ok | 59.84 | -1.79% | -18.30% | 47.39 | 0.66 | — | — | bounce_fade | USOL/USDC (-1.20%) | SOL (-1.21%, OI 0.34%) |
-| HYPEUSDT | ok | 59.19 | 1.02% | -15.04% | 48.09 | 0.64 | — | — | bounce_fade | HYPE/USDC (-0.87%) | HYPE (-0.87%, OI -0.02%) |
-| ZROUSDT | ok | 0.65 | -5.25% | -43.18% | 37.38 | 0.20 | — | ema | ema, bounce_fade | — | ZRO (-1.84%, OI -0.51%) |
-| ZECUSDT | ok | 744.79 | -4.47% | -11.90% | 38.04 | 0.32 | — | — | bounce_fade | — | ZEC (-0.95%, OI -2.04%) |
-| NEARUSDT | ok | 2.946 | 6.35% | -8.79% | 55.25 | 0.60 | — | — | bounce_fade | — | NEAR (-0.56%, OI -0.73%) |
-| STRKUSDT | ok | 0.05165 | -1.45% | 81.23% | 40.68 | 0.24 | — | — | bounce_fade | — | STRK (0.48%, OI 0.87%) |
-| XRPUSDT | ok | 0.8016 | 2.38% | -15.77% | 61.54 | 0.99 | — | — | — | — | XRP (-1.32%, OI 1.77%) |
-| XMRUSDT | ok | 335.97 | 6.85% | -12.72% | 60.88 | 0.67 | — | macd | macd, bounce_fade | — | XMR (-0.61%, OI 0.16%) |
-| ENAUSDT | ok | 0.0938 | 5.63% | -13.71% | 71.70 | 1.34 | — | bb | — | — | ENA (-2.70%, OI -1.30%) |
-| LITUSDT | ok | 1.8459 | -3.01% | -36.97% | 35.33 | 0.10 | — | — | bounce_fade | — | LIT (-1.87%, OI -0.90%) |
-| PUMPUSDT | ok | 0.002434 | 4.87% | -17.30% | 65.37 | 0.91 | — | rsi | bb, rsi, bounce_fade | — | PUMP (-2.34%, OI -1.31%) |
-| ZETAUSDT | ok | 0.08322 | 58.15% | 191.70% | 64.66 | 0.81 | — | — | — | — | ZETA (-5.18%, OI -0.37%) |
-| VVVUSDT | ok | 22.364 | -3.84% | -12.11% | 31.22 | -0.04 | bb | — | breakdown (과매도) | — | VVV (-0.32%) |
+| BTCUSDT | ok | 46694.4 | 0.36% | -23.57% | 40.70 | -0.04 | bb | — | — (과매도) | UBTC/USDC (-0.17%) | BTC (-0.14%, OI 0.35%) |
+| ETHUSDT | ok | 1416.74 | -2.42% | -17.09% | 36.56 | -0.18 | bb | macd | macd, breakdown (과매도) | UETH/USDC (-0.18%) | ETH (-0.12%, OI -0.38%) |
+| SOLUSDT | ok | 58.93 | -3.23% | -19.94% | 37.63 | 0.10 | — | — | bounce_fade | USOL/USDC (-0.16%) | SOL (-0.11%, OI -0.67%) |
+| HYPEUSDT | ok | 58.63 | -0.98% | -16.41% | 43.38 | 0.45 | — | — | bounce_fade | HYPE/USDC (-0.82%) | HYPE (-0.85%, OI -0.05%) |
+| ZROUSDT | ok | 0.636 | -7.02% | -44.79% | 31.50 | -0.03 | bb | macd | macd, breakdown (과매도) | — | ZRO (-0.48%, OI -0.42%) |
+| ZECUSDT | ok | 734.97 | -4.05% | -13.70% | 34.37 | 0.10 | — | macd | macd (과매도) | — | ZEC (-0.07%, OI -3.18%) |
+| NEARUSDT | ok | 2.92 | 6.61% | -10.07% | 50.50 | 0.42 | — | macd | macd, bounce_fade | — | NEAR (-0.42%, OI 0.49%) |
+| STRKUSDT | ok | 0.05277 | 5.84% | 84.12% | 43.77 | 0.33 | — | — | — | — | STRK (-0.85%, OI -1.89%) |
+| XRPUSDT | ok | 0.7879 | 0.81% | -17.58% | 47.17 | 0.28 | — | ema, macd | ema, macd, bounce_fade | — | XRP (-0.25%, OI 1.57%) |
+| XMRUSDT | ok | 332.48 | 7.09% | -13.85% | 56.39 | 0.57 | — | — | bounce_fade | — | XMR (1.49%, OI -1.51%) |
+| ENAUSDT | ok | 0.0909 | 2.13% | -16.91% | 52.49 | 0.70 | — | rsi | bb, rsi, bounce_fade | — | ENA (-0.61%, OI -1.09%) |
+| LITUSDT | ok | 1.805 | -4.98% | -38.81% | 29.84 | -0.17 | bb | — | breakdown (과매도) | — | LIT (1.11%, OI 0.13%) |
+| PUMPUSDT | ok | 0.002369 | 1.63% | -19.67% | 50.15 | 0.55 | — | — | bounce_fade | — | PUMP (-0.97%, OI -2.47%) |
+| ZETAUSDT | ok | 0.07979 | 81.75% | 177.50% | 61.73 | 0.73 | — | — | bounce_fade | — | ZETA (-6.63%, OI -0.19%) |
+| VVVUSDT | ok | 22.172 | -5.39% | -13.12% | 29.45 | -0.04 | bb | — | — (과매도) | — | VVV (0.18%, OI 0.16%) |
