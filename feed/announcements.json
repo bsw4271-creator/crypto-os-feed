@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-08T08:47:19.176Z",
+ "generated_at": "2026-12-08T09:47:16.084Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,41 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 1,
+ "new_count": 3,
  "items": [
+  {
+   "source": "binance",
+   "kind": "listing",
+   "title": "Binance Will Add 3 bStocks Tokenized Securities as Collateral Assets - 2026-12-09",
+   "url": "https://www.binance.com/en/support/announcement/f06c83e4cb8c49b49920120335584004",
+   "published_at": "2026-12-08T09:30:05.046Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-08T09:47:16.084Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "입출금",
+   "title": "아카시네트워크(AKT) 입출금 일시 중지 안내 (12/09 오후 7시~)",
+   "url": "https://feed.bithumb.com/notice/1656082",
+   "published_at": "2026-12-08T09:30:00.000Z",
+   "tickers": [
+    "AKT"
+   ],
+   "first_seen_at": "2026-12-08T09:47:16.084Z",
+   "is_new": true
+  },
+  {
+   "source": "binance",
+   "kind": "listing",
+   "title": "Binance Exchange Adds New Costco, Xiaomi Corp and Zhongji Innolight Co Ltd bStocks Trading Pairs on Binance Spot/Convert - 2026-12-09",
+   "url": "https://www.binance.com/en/support/announcement/153f84a0fadc4700aa48f1725ad164f9",
+   "published_at": "2026-12-08T09:00:03.067Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-08T09:47:16.084Z",
+   "is_new": true
+  },
   {
    "source": "binance",
    "kind": "delisting",
@@ -20,7 +53,7 @@
    "published_at": "2026-12-08T08:00:01.997Z",
    "tickers": [],
    "first_seen_at": "2026-12-08T08:47:19.176Z",
-   "is_new": true
+   "is_new": false
   },
   {
    "source": "bithumb",
@@ -184,7 +217,7 @@
    "source": "bithumb",
    "kind": "notice",
    "category": "입출금",
-   "title": "비앤비 스마트 체인(BNB Smart Chain) 네트워크 계열 가상자산 33종 입출금 일시 중지 안내 (12/08 오전 9시~)",
+   "title": "비앤비 스마트 체인(BNB Smart Chain) 네트워크 계열 가상자산 33종 입출금 일시 중지 안내 (12/08 재개)",
    "url": "https://feed.bithumb.com/notice/1656031",
    "published_at": "2026-12-04T02:30:00.000Z",
    "tickers": [],
@@ -400,17 +433,6 @@
     "MANTRA"
    ],
    "first_seen_at": "2026-12-02T02:47:22.992Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "notice",
-   "category": "이벤트",
-   "title": "대한민국 거래 점유율 1위 기념 - 익절 더블업 시즌2 : 수익 실현하면 200%로 더블업! + 따따블데이X2",
-   "url": "https://feed.bithumb.com/notice/1655990",
-   "published_at": "2026-12-01T09:10:57.000Z",
-   "tickers": [],
-   "first_seen_at": "2026-12-01T09:47:14.014Z",
    "is_new": false
   }
  ],
