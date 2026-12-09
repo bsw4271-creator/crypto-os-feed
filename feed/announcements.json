@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-09T08:47:23.858Z",
+ "generated_at": "2026-12-09T09:47:17.679Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,21 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 1,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "listing",
+   "category": "이벤트",
+   "title": "총 1억원 상당, 새턴(STRN) 원화마켓 추가 기념 에어드랍 이벤트",
+   "url": "https://feed.bithumb.com/notice/1656109",
+   "published_at": "2026-12-09T08:50:00.000Z",
+   "tickers": [
+    "STRN"
+   ],
+   "first_seen_at": "2026-12-09T09:47:17.679Z",
+   "is_new": true
+  },
   {
    "source": "bithumb",
    "kind": "listing",
@@ -396,40 +409,6 @@
     "MON"
    ],
    "first_seen_at": "2026-12-02T10:47:15.766Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "listing",
-   "title": "Binance Futures Will Launch Multiple TradFi USDⓈ-Margined Perpetual Contracts (2026-12-03)",
-   "url": "https://www.binance.com/en/support/announcement/3a0a137ca77d4871a5be98734ae76653",
-   "published_at": "2026-12-02T09:30:15.455Z",
-   "tickers": [],
-   "first_seen_at": "2026-12-02T09:47:16.236Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "listing",
-   "category": "마켓 추가",
-   "title": "리추얼(RITUAL) 원화 마켓 추가 (거래 오픈 오후 10시 예정)",
-   "url": "https://feed.bithumb.com/notice/1656009",
-   "published_at": "2026-12-02T09:14:58.000Z",
-   "tickers": [
-    "RITUAL"
-   ],
-   "first_seen_at": "2026-12-02T09:47:16.236Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "notice",
-   "category": "안내",
-   "title": "AI로 더 편리하게, 더 신뢰할 수 있게! 빗썸 AI 비전을 선언합니다.",
-   "url": "https://feed.bithumb.com/notice/1655996",
-   "published_at": "2026-12-02T09:00:00.000Z",
-   "tickers": [],
-   "first_seen_at": "2026-12-02T09:47:16.236Z",
    "is_new": false
   }
  ],
