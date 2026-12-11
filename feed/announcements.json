@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-11T09:47:16.986Z",
+ "generated_at": "2026-12-11T10:47:28.000Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,18 +10,29 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 2,
+ "new_count": 1,
  "items": [
   {
    "source": "binance",
    "kind": "listing",
-   "title": "Binance Will Add Predict (PREDICT) on Earn, Buy Crypto, Convert, VIP Loan & Margin",
+   "title": "Binance Will Add Predict (PREDICT) on Earn, Buy Crypto, Convert, VIP Loan, Margin & Futures",
    "url": "https://www.binance.com/en/support/announcement/3e410365968b47348e988ea97ccfc9f4",
    "published_at": "2026-12-11T09:45:05.299Z",
    "tickers": [
     "PREDICT"
    ],
    "first_seen_at": "2026-12-11T09:47:16.986Z",
+   "is_new": false
+  },
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "안내",
+   "title": "보안 강화를 위한 지갑 이전 안내",
+   "url": "https://feed.bithumb.com/notice/1656126",
+   "published_at": "2026-12-11T09:00:00.000Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-11T10:47:28.000Z",
    "is_new": true
   },
   {
@@ -35,7 +46,7 @@
     "DYDX"
    ],
    "first_seen_at": "2026-12-11T09:47:16.986Z",
-   "is_new": true
+   "is_new": false
   },
   {
    "source": "bithumb",
