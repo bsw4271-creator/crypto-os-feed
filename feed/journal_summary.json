@@ -1,8 +1,8 @@
 {
- "updated_at": "2026-12-11T04:44:12.137Z",
+ "updated_at": "2026-12-11T12:19:24.515Z",
  "r_unit_pct_of_equity": 5,
  "r_definition": "r_multiple = 순손익(수수료·펀딩 차감) ÷ 계획 위험액(|평균 진입가 - 손절가| × 최대 보유 수량)",
- "counted_trades": 58,
+ "counted_trades": 59,
  "cells": [
   {
    "setup": "bounce_fade",
@@ -111,12 +111,12 @@
   {
    "setup": "trend",
    "regime": "range",
-   "n_live": 13,
-   "win_rate": 0.231,
-   "win_rate_ci_low": 0.082,
-   "breakeven_win_rate": 0.792,
-   "avg_r_net": -0.511,
-   "last10_avg_r": -0.495,
+   "n_live": 14,
+   "win_rate": 0.286,
+   "win_rate_ci_low": 0.117,
+   "breakeven_win_rate": 0.452,
+   "avg_r_net": -0.265,
+   "last10_avg_r": -0.173,
    "tier": "explore",
    "median_hours_to_profit": null,
    "top_loss_cause": "regime_wrong"
@@ -185,18 +185,18 @@
   "median_mfe_r_after_stop": 0.238
  },
  "account": {
-  "drawdown_from_peak_pct": 7.675,
+  "drawdown_from_peak_pct": 9.455,
   "circuit_breaker": false,
   "breaker_until": null,
   "last_breaker_at": null,
-  "sampled_at": "2026-12-11T04:44:12.137Z"
+  "sampled_at": "2026-12-11T12:19:24.515Z"
  },
  "data_issues": {
   "trades_without_entry_msg": 0,
   "closed_without_close_msg": 0,
   "entries_without_fill": 10,
   "broken_positions": 0,
-  "rows_with_issues": 6
+  "rows_with_issues": 7
  },
  "note": "그록봇 규칙서 6절용. R 단위 통계만 있고 금액·체결가·주문 ID·지갑 정보는 없음. 매매 권유 아님."
 }
