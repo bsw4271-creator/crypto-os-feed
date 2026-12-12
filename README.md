@@ -7,6 +7,8 @@ Crypto OS의 **공개 브리핑 피드**입니다. 그록봇 등 AI가 링크 �
 - 거래소 공지(JSON): https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/feed/announcements.json
 - 매매 규칙서: https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/rules.md
 - LP 헷지 규칙서: https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/lp_hedge_rules.md
+- BTC 추세 신호(JSON, 4시간봉): https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/signals/btc_trend.json
+- BTC 추세 방어 규칙서: https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/btc_trend_rules.md
 
 ## 담는 것 / 담지 않는 것
 - 담는 것: 바이낸스 현물 공개 시세로 계산한 1시간 봉 지표(RSI·MACD·볼린저·EMA/SMA), 24시간·7일 등락, 모의매매 4가지 전략의 현재 신호, 단순 시장 국면, **데이터 품질 표시**
@@ -40,4 +42,5 @@ Crypto OS의 **공개 브리핑 피드**입니다. 그록봇 등 AI가 링크 �
 - `feed.mjs` — 피드 생성 (GitHub Actions가 매시간 17분에 실행)
 - `lib/` — 지표·백테스트 엔진 (crypto-backtester와 같은 코드), `lib/brief.mjs` — 피드 항목 계산
 - `strategies/` — 모의매매와 같은 전략 4개
+- `signal.mjs`, `lib/trend.mjs` — BTC 추세 신호 (GitHub Actions `signal`이 매시 7분에 실행, 새 4시간봉이 닫혔을 때만 파일이 바뀜). 하이퍼리퀴드 공개 캔들·펀딩만 읽고, 허용 목록 밖 요청은 거절한다. 봉마다 한 줄 기록: `signals/btc_trend_log.jsonl`
 - `tests/` — `node --test`
