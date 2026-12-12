@@ -43,4 +43,5 @@ Crypto OS의 **공개 브리핑 피드**입니다. 그록봇 등 AI가 링크 �
 - `lib/` — 지표·백테스트 엔진 (crypto-backtester와 같은 코드), `lib/brief.mjs` — 피드 항목 계산
 - `strategies/` — 모의매매와 같은 전략 4개
 - `signal.mjs`, `lib/trend.mjs` — BTC 추세 신호 (GitHub Actions `signal`이 매시 7분에 실행, 새 4시간봉이 닫혔을 때만 파일이 바뀜). 하이퍼리퀴드 공개 캔들·펀딩만 읽고, 허용 목록 밖 요청은 거절한다. 봉마다 한 줄 기록: `signals/btc_trend_log.jsonl`
+- `book.mjs`, `lib/book.mjs` — 하이퍼리퀴드 공개 호가로 지금 시장가 주문을 내면 드는 비용(BTC·ETH·HYPE 현물·선물, 100·1,000·10,000달러). 피드 실행 때마다 `costs/book_YYYY-MM.jsonl`에 한 줄씩, 최근 30일 요약은 `costs/book_summary.json`. 허용 요청은 spotMeta·l2Book뿐.
 - `tests/` — `node --test`

@@ -30,6 +30,10 @@ jobs:
         if: github.ref == 'refs/heads/main'
         continue-on-error: true
         run: node signal.mjs --out signals
+      - name: Order book costs (what a market order would cost now; public data)
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: node book.mjs --out costs
       - name: Branch check (branch runs never commit)
         if: github.ref != 'refs/heads/main'
         run: |
@@ -44,7 +48,7 @@ jobs:
         run: |
           git config user.name "crypto-os-feed-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add feed signals
+          git add feed signals costs
           if git diff --cached --quiet; then echo "no change"; exit 0; fi
           git commit -q -m "피드 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
