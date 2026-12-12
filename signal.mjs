@@ -3,7 +3,7 @@
 // No account, no signing, no orders. Usage: node signal.mjs [--out signals] [--dump-bars file]
 import { mkdirSync, readFileSync, writeFileSync, appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { BAR_MS, buildSignal, logLine, parseCandles } from './lib/trend.mjs';
+import { BAR_MS, DEFENSE, NORMAL, buildSignal, logLine, parseCandles } from './lib/trend.mjs';
 
 export const INFO_URL = 'https://api.hyperliquid.xyz/info';
 export const ALLOWED = new Set(['candleSnapshot', 'fundingHistory']);
@@ -62,6 +62,24 @@ export function save(outDir, sig) {
   return { written: true };
 }
 
+/**
+ * Drill file for testing the bot's change path (owner-started only; the bot reads it only while the owner says a drill is on).
+ * A copy of the real signal with the state forced. Never touches btc_trend.json.
+ */
+export function drillSignal(sig, state, nowMs) {
+  if (![NORMAL, DEFENSE].includes(state)) throw new Error(`drill state must be ${NORMAL} or ${DEFENSE}`);
+  return {
+    ...sig,
+    drill: true,
+    status: 'ok',
+    computed_at: new Date(nowMs).toISOString(),
+    computed_at_kst: new Date(nowMs + 9 * 3600000).toISOString().replace('T', ' ').slice(0, 16) + ' KST',
+    state,
+    targets: state === DEFENSE ? { P: '현금', S: 'USDC' } : { P: '롱 1배', S: 'UBTC 보유' },
+    disclaimer: '훈련용 가짜 신호입니다. 실제 상태는 btc_trend.json을 보세요.',
+  };
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const arg = (k, d) => {
     const i = process.argv.indexOf(k);
@@ -71,6 +89,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const { bars, sig } = await compute(makeInfoClient(), now);
   const dump = arg('--dump-bars', null);
   if (dump) writeFileSync(dump, JSON.stringify({ now, bars }));
+  const drill = arg('--drill', '');
+  if (drill) {
+    if (sig.status !== 'ok') throw new Error(`drill needs a valid real signal, status=${sig.status}`);
+    writeFileSync(join(arg('--out', 'signals'), 'btc_trend_drill.json'), JSON.stringify(drillSignal(sig, drill, now), null, 2) + '\n');
+    console.log(`drill file written: state=${drill}`);
+  }
   const r = save(arg('--out', 'signals'), sig);
   console.log(`status=${sig.status} state=${sig.state} bar=${sig.bar?.close_time_kst} close=${sig.bar?.close} ema200=${sig.evidence?.ema200} written=${r.written}`);
   if (sig.status === 'error') process.exit(1);

@@ -4,7 +4,7 @@ import { readFileSync, mkdtempSync, readFileSync as rf, existsSync } from 'node:
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BAR_MS, DEFENSE, NORMAL, buildSignal, defenseStates, ema, extraStates, fundingSummary, parseCandles, countGaps } from '../lib/trend.mjs';
-import { ALLOWED, INFO_URL, makeInfoClient, save } from '../signal.mjs';
+import { ALLOWED, INFO_URL, drillSignal, makeInfoClient, save } from '../signal.mjs';
 
 const golden = JSON.parse(readFileSync(new URL('./fixtures/trend_golden.json', import.meta.url), 'utf8'));
 
@@ -39,10 +39,11 @@ test('back to normal needs close above the EMA and above the prior 25-bar high',
 });
 
 test('parseCandles drops the bar still forming, sorts, dedupes and rejects bad rows', () => {
-  const now = 10 * BAR_MS + 5;
+  const now = 10 * BAR_MS + 60000; // bar 9 closed exactly 1 minute ago: counts
   const row = (i, c = '100') => ({ t: i * BAR_MS, T: i * BAR_MS + BAR_MS - 1, o: '100', h: '101', l: '99', c, s: 'BTC', i: '4h' });
   const bars = parseCandles([row(9), row(8), row(8), row(10)], now);
   assert.deepEqual(bars.map((b) => b.t / BAR_MS), [8, 9]);
+  assert.deepEqual(parseCandles([row(9)], now - 1).length, 0, 'not settled yet');
   assert.equal(bars[1].T, 10 * BAR_MS);
   assert.throws(() => parseCandles([{ ...row(1), c: 'x' }], now));
   assert.throws(() => parseCandles([{ ...row(1), h: '99.5' }], now), /inconsistent/);
@@ -98,4 +99,32 @@ test('save writes once per closed bar and logs one line per bar', () => {
   const lines = rf(join(dir, 'btc_trend_log.jsonl'), 'utf8').trim().split('\n');
   assert.equal(lines.length, 2);
   assert.ok(existsSync(join(dir, 'btc_trend.json')));
+});
+
+test('status: old gaps are only reported, recent gaps / >5h old bar / no change in window are not ok', () => {
+  const bars = golden.bars.map((b) => ({ ...b, T: b.t + BAR_MS }));
+  const now = bars.at(-1).T + 60000;
+  const old = bars.filter((_, i) => i !== 1000);
+  const a = buildSignal({ bars: old, fundingRows: null, nowMs: now });
+  assert.equal(a.status, 'ok');
+  assert.equal(a.data.gaps, 1);
+  assert.equal(a.data.recent_gaps, 0);
+  const recent = bars.filter((_, i) => i !== bars.length - 10);
+  assert.equal(buildSignal({ bars: recent, fundingRows: null, nowMs: now }).status, 'gaps');
+  assert.equal(buildSignal({ bars, fundingRows: null, nowMs: bars.at(-1).T + 5 * 3600000 + 1 }).status, 'stale');
+  assert.equal(buildSignal({ bars, fundingRows: null, nowMs: bars.at(-1).T + 5 * 3600000 }).status, 'ok');
+  const calm = flat(1600, 100);
+  calm.forEach((b) => (b.T = b.t + BAR_MS));
+  assert.equal(buildSignal({ bars: calm, fundingRows: null, nowMs: calm.at(-1).T + 60000 }).status, 'no_change_in_window');
+});
+
+test('drill copy forces the state and targets, marks drill, and rejects other values', () => {
+  const bars = golden.bars.map((b) => ({ ...b, T: b.t + BAR_MS }));
+  const sig = buildSignal({ bars, fundingRows: null, nowMs: bars.at(-1).T + 60000 });
+  const d = drillSignal(sig, NORMAL, 1e12);
+  assert.equal(d.drill, true);
+  assert.deepEqual([d.state, d.targets.P, d.status], [NORMAL, '롱 1배', 'ok']);
+  assert.equal(drillSignal(sig, DEFENSE, 1e12).targets.P, '현금');
+  assert.throws(() => drillSignal(sig, 'long', 1e12));
+  assert.equal(sig.drill, undefined);
 });
