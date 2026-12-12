@@ -1,15 +1,15 @@
 {
   "schema": "btc_trend/1",
   "strategy": "trading-hq 이슈 #5 BTC 추세 방어 (설계서 v3)",
-  "computed_at": "2026-12-12T17:01:54.817Z",
-  "computed_at_kst": "2026-12-13 02:01 KST",
+  "computed_at": "2026-12-12T17:07:56.629Z",
+  "computed_at_kst": "2026-12-13 02:07 KST",
   "rule": "방어로: 4시간 종가 < 200 EMA 그리고 < 직전 25봉 최저가. 정상으로: 종가 > 200 EMA 그리고 > 직전 25봉 최고가. 그 밖에는 유지.",
   "disclaimer": "훈련용 가짜 신호입니다. 실제 상태는 btc_trend.json을 보세요.",
   "status": "ok",
-  "state": "정상",
+  "state": "방어",
   "targets": {
-    "P": "롱 1배",
-    "S": "UBTC 보유"
+    "P": "현금",
+    "S": "USDC"
   },
   "bar": {
     "open_time": "2026-12-12T12:00:00.000Z",
