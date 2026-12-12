@@ -1,0 +1,22 @@
+# Checks the order book cost recorder on real Hyperliquid data without committing (PRs touching it, or a manual run).
+# The hourly recording itself runs inside the feed workflow. Public data only; no keys, no orders.
+name: costs-check
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths: [book.mjs, lib/book.mjs, tests/book.test.mjs, .github/workflows/costs.yml]
+permissions:
+  contents: read
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tests
+        run: node --test tests/book.test.mjs
+      - name: Measure once (not saved)
+        run: node book.mjs --out /tmp/costs && cat /tmp/costs/book_summary.json | head -60

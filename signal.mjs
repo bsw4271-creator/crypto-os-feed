@@ -8,9 +8,9 @@ import { BAR_MS, DEFENSE, NORMAL, buildSignal, logLine, parseCandles } from './l
 export const INFO_URL = 'https://api.hyperliquid.xyz/info';
 export const ALLOWED = new Set(['candleSnapshot', 'fundingHistory']);
 
-export function makeInfoClient(fetchImpl = globalThis.fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms))) {
+export function makeInfoClient(fetchImpl = globalThis.fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), allowed = ALLOWED) {
   return async function post(body) {
-    if (!ALLOWED.has(body?.type)) throw new Error('HL_REQUEST_REJECTED');
+    if (!allowed.has(body?.type)) throw new Error('HL_REQUEST_REJECTED');
     for (let attempt = 1; ; attempt++) {
       try {
         const res = await fetchImpl(INFO_URL, {
