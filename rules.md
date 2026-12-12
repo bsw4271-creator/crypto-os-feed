@@ -13,6 +13,7 @@
 - **매시 루틴:** 열린 포지션이 없으면 피드를 판단하지 않고 회차 로그에 `방향매매 정지 — 포지션 없음` 한 줄만 남긴다. 열린 포지션이 있으면 3-0-1 점검만 한다.
 - **LP 헷지:** `lp_hedge_rules.md`(https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/lp_hedge_rules.md). 지금은 1단계(모의)라 그 전략으로도 주문하지 않는다. 그록봇이 할 일은 그 문서 1절의 지갑 기능 점검(읽기만) 한 번이다. 실거래가 시작되면 그록봇은 그 규칙서만 운용한다.
 - 방향매매 재개는 소유자가 직접 말할 때만 한다.
+- **BTC 추세 방어(모의, 2026-12-12 소유자 승인):** `btc_trend_rules.md`(https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/btc_trend_rules.md). 포지션이 없어도 매시 루틴에서 그 문서 2절을 함께 한다. 모의 단계라 그 전략으로 주문하지 않는다.
 
 ## 1. 금액 한도
 - 테스트 지갑 총액(증거금 포함 전체 자금): **110 USD 이하**. 이 지갑 밖의 자금은 어떤 경우에도 쓰지 않으며, 지갑에 돈을 더 넣자고 제안하지 않는다.
