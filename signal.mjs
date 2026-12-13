@@ -3,7 +3,7 @@
 // No account, no signing, no orders. Usage: node signal.mjs [--out signals] [--dump-bars file]
 import { mkdirSync, readFileSync, writeFileSync, appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { BAR_MS, DEFENSE, NORMAL, buildSignal, logLine, parseCandles } from './lib/trend.mjs';
+import { BAR_MS, COINS, DEFENSE, NORMAL, buildSignal, logLine, parseCandles } from './lib/trend.mjs';
 
 export const INFO_URL = 'https://api.hyperliquid.xyz/info';
 export const ALLOWED = new Set(['candleSnapshot', 'fundingHistory']);
@@ -36,29 +36,30 @@ export function makeInfoClient(fetchImpl = globalThis.fetch, sleep = (ms) => new
   };
 }
 
-export async function compute(post, nowMs) {
+export async function compute(post, nowMs, coin = 'BTC') {
   const start = nowMs - 5000 * BAR_MS; // Hyperliquid returns at most the latest 5000 bars
-  const raw = await post({ type: 'candleSnapshot', req: { coin: 'BTC', interval: '4h', startTime: start, endTime: nowMs } });
+  const raw = await post({ type: 'candleSnapshot', req: { coin, interval: '4h', startTime: start, endTime: nowMs } });
   const bars = parseCandles(raw, nowMs);
   let fundingRows = null;
   try {
-    fundingRows = await post({ type: 'fundingHistory', coin: 'BTC', startTime: nowMs - 7 * 86400000, endTime: nowMs });
+    fundingRows = await post({ type: 'fundingHistory', coin, startTime: nowMs - 7 * 86400000, endTime: nowMs });
   } catch {
     fundingRows = null; // funding is reference only; the state does not depend on it
   }
-  return { bars, sig: buildSignal({ bars, fundingRows, nowMs }) };
+  return { bars, sig: buildSignal({ bars, fundingRows, nowMs, coin }) };
 }
 
 /** Write only when the closed bar or the state changed, so the file's computed_at is the time of the latest bar. */
 export function save(outDir, sig) {
   mkdirSync(outDir, { recursive: true });
-  const file = join(outDir, 'btc_trend.json');
+  const name = COINS[sig.coin ?? 'BTC'].file;
+  const file = join(outDir, `${name}.json`);
   const prev = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
   const same = prev && prev.status === sig.status && prev.state === sig.state && prev.bar?.close_time === sig.bar?.close_time;
   if (same) return { written: false };
   writeFileSync(file, JSON.stringify(sig, null, 2) + '\n');
   const line = logLine(sig);
-  if (line && prev?.bar?.close_time !== sig.bar.close_time) appendFileSync(join(outDir, 'btc_trend_log.jsonl'), JSON.stringify(line) + '\n');
+  if (line && prev?.bar?.close_time !== sig.bar.close_time) appendFileSync(join(outDir, `${name}_log.jsonl`), JSON.stringify(line) + '\n');
   return { written: true };
 }
 
@@ -86,7 +87,8 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     return i > 0 ? process.argv[i + 1] : d;
   };
   const now = Date.now();
-  const { bars, sig } = await compute(makeInfoClient(), now);
+  const post = makeInfoClient();
+  const { bars, sig } = await compute(post, now, 'BTC');
   const dump = arg('--dump-bars', null);
   if (dump) writeFileSync(dump, JSON.stringify({ now, bars }));
   const drill = arg('--drill', '');
@@ -97,5 +99,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   }
   const r = save(arg('--out', 'signals'), sig);
   console.log(`status=${sig.status} state=${sig.state} bar=${sig.bar?.close_time_kst} close=${sig.bar?.close} ema200=${sig.evidence?.ema200} written=${r.written}`);
+  // shadow signals: a failure here never blocks the BTC file above
+  for (const coin of ['ETH', 'HYPE']) {
+    try {
+      const s = (await compute(post, now, coin)).sig;
+      const w = save(arg('--out', 'signals'), s);
+      console.log(`[그림자] ${coin} status=${s.status} state=${s.state} bar=${s.bar?.close_time_kst} close=${s.bar?.close} written=${w.written}`);
+    } catch (e) {
+      console.log(`[그림자] ${coin} ERROR ${String(e?.message ?? e).slice(0, 200)}`);
+    }
+  }
   if (sig.status === 'error') process.exit(1);
 }

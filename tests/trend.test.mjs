@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync, readFileSync as rf, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { BAR_MS, DEFENSE, NORMAL, buildSignal, defenseStates, ema, extraStates, fundingSummary, parseCandles, countGaps } from '../lib/trend.mjs';
+import { BAR_MS, COINS, DEFENSE, NORMAL, buildSignal, defenseStates, ema, extraStates, fundingSummary, parseCandles, countGaps } from '../lib/trend.mjs';
 import { ALLOWED, INFO_URL, drillSignal, makeInfoClient, save } from '../signal.mjs';
 
 const golden = JSON.parse(readFileSync(new URL('./fixtures/trend_golden.json', import.meta.url), 'utf8'));
@@ -127,4 +127,36 @@ test('drill copy forces the state and targets, marks drill, and rejects other va
   assert.equal(drillSignal(sig, DEFENSE, 1e12).targets.P, '현금');
   assert.throws(() => drillSignal(sig, 'long', 1e12));
   assert.equal(sig.drill, undefined);
+});
+
+test('shadow coins: same state as BTC logic, own targets and files, BTC file untouched', () => {
+  const bars = golden.bars.map((b) => ({ ...b, T: b.t + BAR_MS }));
+  const now = bars.at(-1).T + 60000;
+  const btc = buildSignal({ bars, fundingRows: null, nowMs: now });
+  const eth = buildSignal({ bars, fundingRows: null, nowMs: now, coin: 'ETH' });
+  assert.equal(btc.coin, 'BTC');
+  assert.equal(eth.state, btc.state);
+  assert.deepEqual(eth.evidence, btc.evidence);
+  assert.match(eth.role, /그림자/);
+  assert.equal(btc.targets.S === 'USDC' ? 'USDC' : btc.targets.S, btc.state === DEFENSE ? 'USDC' : 'UBTC 보유');
+  if (eth.state === NORMAL) assert.equal(eth.targets.S, 'UETH 보유');
+  assert.throws(() => buildSignal({ bars, fundingRows: null, nowMs: now, coin: 'SOL' }));
+  const dir = mkdtempSync(join(tmpdir(), 'sh-'));
+  save(dir, eth);
+  save(dir, buildSignal({ bars, fundingRows: null, nowMs: now, coin: 'HYPE' }));
+  assert.ok(existsSync(join(dir, 'eth_trend.json')) && existsSync(join(dir, 'hype_trend_log.jsonl')));
+  assert.ok(!existsSync(join(dir, 'btc_trend.json')));
+  assert.deepEqual(Object.keys(COINS), ['BTC', 'ETH', 'HYPE']);
+});
+
+test('the normal-state S target names the right spot token', () => {
+  const up = flat(1600, 100);
+  for (let i = 1600; i < 1700; i++) up.push({ t: i * BAR_MS, o: 100 + (i - 1599), h: 101 + (i - 1599), l: 99 + (i - 1599), c: 100.5 + (i - 1599) });
+  up.forEach((b) => (b.T = b.t + BAR_MS));
+  const now = up.at(-1).T + 60000;
+  for (const [coin, tok] of [['BTC', 'UBTC'], ['ETH', 'UETH'], ['HYPE', 'HYPE']]) {
+    const s = buildSignal({ bars: up, fundingRows: null, nowMs: now, coin });
+    assert.equal(s.state, NORMAL);
+    assert.equal(s.targets.S, `${tok} 보유`);
+  }
 });
