@@ -1,17 +1,17 @@
 {
   "schema": "book_costs_summary/1",
-  "computed_at": "2026-12-13T09:47:44.190Z",
+  "computed_at": "2026-12-13T10:47:41.305Z",
   "window_days": 30,
   "note": "시장가 주문 한 번에 그 금액을 사고팔 때 중간가 대비 비용(%). one_way = 기본 등급 테이커 수수료 + 중간값 슬리피지. approx는 묶음 호가로 계산한 상한값.",
   "markets": {
     "BTC-perp": {
       "kind": "perp",
-      "samples": 20,
+      "samples": 21,
       "taker_fee_pct": 0.045,
       "backtest_one_way_pct": 0.065,
       "buy": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.001,
@@ -20,7 +20,7 @@
           "one_way_median_pct": 0.046
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.001,
@@ -29,7 +29,7 @@
           "one_way_median_pct": 0.046
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.001,
@@ -40,7 +40,7 @@
       },
       "sell": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.001,
@@ -49,7 +49,7 @@
           "one_way_median_pct": 0.046
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.001,
@@ -58,11 +58,11 @@
           "one_way_median_pct": 0.046
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.001,
-          "p90_slip_pct": 0.0026,
+          "p90_slip_pct": 0.0023,
           "max_slip_pct": 0.0083,
           "one_way_median_pct": 0.046
         }
@@ -70,21 +70,21 @@
     },
     "BTC-spot": {
       "kind": "spot",
-      "samples": 20,
+      "samples": 21,
       "taker_fee_pct": 0.07,
       "backtest_one_way_pct": 0.1,
       "buy": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0011,
-          "p90_slip_pct": 0.0039,
+          "p90_slip_pct": 0.0037,
           "max_slip_pct": 0.0063,
           "one_way_median_pct": 0.0711
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0011,
@@ -93,53 +93,53 @@
           "one_way_median_pct": 0.0711
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0029,
-          "p90_slip_pct": 0.0065,
+          "median_slip_pct": 0.0026,
+          "p90_slip_pct": 0.0064,
           "max_slip_pct": 0.0077,
-          "one_way_median_pct": 0.0729
+          "one_way_median_pct": 0.0726
         }
       },
       "sell": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.001,
-          "p90_slip_pct": 0.0034,
-          "max_slip_pct": 0.0063,
+          "p90_slip_pct": 0.0052,
+          "max_slip_pct": 0.008,
           "one_way_median_pct": 0.071
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.001,
-          "p90_slip_pct": 0.0035,
-          "max_slip_pct": 0.0063,
+          "p90_slip_pct": 0.0059,
+          "max_slip_pct": 0.0121,
           "one_way_median_pct": 0.071
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0029,
+          "median_slip_pct": 0.0032,
           "p90_slip_pct": 0.0071,
-          "max_slip_pct": 0.0085,
-          "one_way_median_pct": 0.0729
+          "max_slip_pct": 0.0125,
+          "one_way_median_pct": 0.0732
         }
       }
     },
     "ETH-perp": {
       "kind": "perp",
-      "samples": 20,
+      "samples": 21,
       "taker_fee_pct": 0.045,
       "backtest_one_way_pct": 0.065,
       "buy": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0034,
@@ -148,7 +148,7 @@
           "one_way_median_pct": 0.0484
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0034,
@@ -157,7 +157,7 @@
           "one_way_median_pct": 0.0484
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0034,
@@ -168,7 +168,7 @@
       },
       "sell": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0034,
@@ -177,20 +177,20 @@
           "one_way_median_pct": 0.0484
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0034,
-          "p90_slip_pct": 0.0037,
+          "p90_slip_pct": 0.0034,
           "max_slip_pct": 0.0099,
           "one_way_median_pct": 0.0484
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0034,
-          "p90_slip_pct": 0.0077,
+          "p90_slip_pct": 0.0074,
           "max_slip_pct": 0.0114,
           "one_way_median_pct": 0.0484
         }
@@ -198,12 +198,12 @@
     },
     "ETH-spot": {
       "kind": "spot",
-      "samples": 20,
+      "samples": 21,
       "taker_fee_pct": 0.07,
       "backtest_one_way_pct": 0.1,
       "buy": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0034,
@@ -212,7 +212,7 @@
           "one_way_median_pct": 0.0734
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0034,
@@ -221,18 +221,18 @@
           "one_way_median_pct": 0.0734
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0064,
+          "median_slip_pct": 0.0061,
           "p90_slip_pct": 0.01,
           "max_slip_pct": 0.0153,
-          "one_way_median_pct": 0.0764
+          "one_way_median_pct": 0.0761
         }
       },
       "sell": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0034,
@@ -241,7 +241,7 @@
           "one_way_median_pct": 0.0734
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0034,
@@ -250,141 +250,141 @@
           "one_way_median_pct": 0.0734
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0062,
+          "median_slip_pct": 0.0057,
           "p90_slip_pct": 0.0123,
           "max_slip_pct": 0.0147,
-          "one_way_median_pct": 0.0762
+          "one_way_median_pct": 0.0757
         }
       }
     },
     "HYPE-perp": {
       "kind": "perp",
-      "samples": 20,
+      "samples": 21,
       "taker_fee_pct": 0.045,
       "backtest_one_way_pct": 0.065,
       "buy": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0008,
-          "p90_slip_pct": 0.0038,
+          "p90_slip_pct": 0.0049,
           "max_slip_pct": 0.0098,
           "one_way_median_pct": 0.0458
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0014,
+          "median_slip_pct": 0.0019,
           "p90_slip_pct": 0.0076,
           "max_slip_pct": 0.0098,
-          "one_way_median_pct": 0.0464
+          "one_way_median_pct": 0.0469
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0093,
-          "p90_slip_pct": 0.0267,
+          "median_slip_pct": 0.0087,
+          "p90_slip_pct": 0.0264,
           "max_slip_pct": 0.0304,
-          "one_way_median_pct": 0.0543
+          "one_way_median_pct": 0.0537
         }
       },
       "sell": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0008,
-          "p90_slip_pct": 0.0038,
+          "p90_slip_pct": 0.0049,
           "max_slip_pct": 0.0098,
           "one_way_median_pct": 0.0458
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0008,
-          "p90_slip_pct": 0.0047,
+          "p90_slip_pct": 0.0049,
           "max_slip_pct": 0.0123,
           "one_way_median_pct": 0.0458
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0054,
+          "median_slip_pct": 0.0049,
           "p90_slip_pct": 0.016,
           "max_slip_pct": 0.0196,
-          "one_way_median_pct": 0.0504
+          "one_way_median_pct": 0.0499
         }
       }
     },
     "HYPE-spot": {
       "kind": "spot",
-      "samples": 20,
+      "samples": 21,
       "taker_fee_pct": 0.07,
       "backtest_one_way_pct": 0.1,
       "buy": {
         "100": {
-          "n": 20,
-          "incomplete": 0,
-          "approx": 0,
-          "median_slip_pct": 0.0021,
-          "p90_slip_pct": 0.0064,
-          "max_slip_pct": 0.0188,
-          "one_way_median_pct": 0.0721
-        },
-        "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
           "median_slip_pct": 0.0025,
-          "p90_slip_pct": 0.0064,
+          "p90_slip_pct": 0.0059,
+          "max_slip_pct": 0.0188,
+          "one_way_median_pct": 0.0725
+        },
+        "1000": {
+          "n": 21,
+          "incomplete": 0,
+          "approx": 0,
+          "median_slip_pct": 0.0025,
+          "p90_slip_pct": 0.0059,
           "max_slip_pct": 0.0215,
           "one_way_median_pct": 0.0725
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0112,
-          "p90_slip_pct": 0.0187,
+          "median_slip_pct": 0.0107,
+          "p90_slip_pct": 0.0175,
           "max_slip_pct": 0.0319,
-          "one_way_median_pct": 0.0812
+          "one_way_median_pct": 0.0807
         }
       },
       "sell": {
         "100": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0021,
-          "p90_slip_pct": 0.0052,
+          "median_slip_pct": 0.0025,
+          "p90_slip_pct": 0.0051,
           "max_slip_pct": 0.0109,
-          "one_way_median_pct": 0.0721
+          "one_way_median_pct": 0.0725
         },
         "1000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0036,
-          "p90_slip_pct": 0.0093,
+          "median_slip_pct": 0.0034,
+          "p90_slip_pct": 0.0088,
           "max_slip_pct": 0.0138,
-          "one_way_median_pct": 0.0736
+          "one_way_median_pct": 0.0734
         },
         "10000": {
-          "n": 20,
+          "n": 21,
           "incomplete": 0,
           "approx": 0,
-          "median_slip_pct": 0.0157,
-          "p90_slip_pct": 0.0247,
+          "median_slip_pct": 0.0155,
+          "p90_slip_pct": 0.0245,
           "max_slip_pct": 0.0269,
-          "one_way_median_pct": 0.0857
+          "one_way_median_pct": 0.0855
         }
       }
     }
