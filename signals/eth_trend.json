@@ -3,8 +3,8 @@
   "coin": "ETH",
   "role": "그림자 신호 — 주문 없음, 그록봇은 읽지 않음",
   "strategy": "trading-hq 이슈 #7 후보 ETH (이슈 #5와 같은 규칙)",
-  "computed_at": "2026-12-14T00:47:48.775Z",
-  "computed_at_kst": "2026-12-14 09:47 KST",
+  "computed_at": "2026-12-14T04:47:37.106Z",
+  "computed_at_kst": "2026-12-14 13:47 KST",
   "rule": "방어로: 4시간 종가 < 200 EMA 그리고 < 직전 25봉 최저가. 정상으로: 종가 > 200 EMA 그리고 > 직전 25봉 최고가. 그 밖에는 유지.",
   "disclaimer": "모의 단계 신호입니다. 투자 권유가 아니며 실거래 여부는 소유자가 정합니다.",
   "status": "ok",
@@ -14,19 +14,19 @@
     "S": "USDC"
   },
   "bar": {
-    "open_time": "2026-12-13T20:00:00.000Z",
-    "close_time": "2026-12-14T00:00:00.000Z",
-    "close_time_kst": "2026-12-14 09:00 KST",
-    "open": 1476.9,
-    "high": 1481.1,
-    "low": 1465.4,
-    "close": 1469.6
+    "open_time": "2026-12-14T00:00:00.000Z",
+    "close_time": "2026-12-14T04:00:00.000Z",
+    "close_time_kst": "2026-12-14 13:00 KST",
+    "open": 1469.4,
+    "high": 1488.9,
+    "low": 1456.5,
+    "close": 1471.1
   },
   "evidence": {
-    "ema200": 1683.93,
-    "prior25_high": 1527.1,
+    "ema200": 1681.81,
+    "prior25_high": 1515.5,
     "prior25_low": 1411,
-    "close_vs_ema200_pct": -12.73,
+    "close_vs_ema200_pct": -12.53,
     "would_turn_defense": false,
     "would_turn_normal": false
   },
@@ -111,20 +111,20 @@
   ],
   "funding_7d": {
     "hours": 168,
-    "sum_pct": 0.0889,
-    "annualized_pct": 4.63,
+    "sum_pct": 0.0875,
+    "annualized_pct": 4.56,
     "note": "양수면 롱이 냄. P(선물 1배 롱)는 정상 상태일 때 이 비용을 낸다."
   },
   "shadow": {
     "note": "추가 30% 층 그림자 계산(주문 없음, 모의 기간 기록용). V1: 정상 + 종가 > 200일 평균. V3: V1 + 종가 < 직전 10봉 최저가면 끔.",
-    "sma1200": 2058.07,
+    "sma1200": 2057.65,
     "V1_extra_on": false,
     "V3_extra_on": false
   },
   "data": {
     "source": "Hyperliquid ETH 선물 4시간봉 (candleSnapshot, 공개 info API)",
     "bars": 4999,
-    "first_bar": "2024-09-01T20:00:00.000Z",
+    "first_bar": "2024-09-02T00:00:00.000Z",
     "gaps": 0,
     "recent_gaps": 0,
     "first_change_in_window": "2024-10-10T00:00:00.000Z"
