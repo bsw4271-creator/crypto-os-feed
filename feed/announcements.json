@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-15T01:47:18.513Z",
+ "generated_at": "2026-12-15T02:47:16.326Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,35 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 1,
+ "new_count": 2,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "입출금",
+   "title": "클리어풀(CPOOL) 리브랜딩 및 토큰 스왑으로 인한 입출금 일시 중지 안내 (12/15 오후 6시~)",
+   "url": "https://feed.bithumb.com/notice/1656169",
+   "published_at": "2026-12-15T02:00:00.000Z",
+   "tickers": [
+    "CPOOL"
+   ],
+   "first_seen_at": "2026-12-15T02:47:16.326Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
+   "kind": "listing",
+   "category": "마켓 추가",
+   "title": "밈코인(MEME), 퀀트(QNT) 원화 마켓 추가",
+   "url": "https://feed.bithumb.com/notice/1656182",
+   "published_at": "2026-12-15T01:51:11.000Z",
+   "tickers": [
+    "MEME",
+    "QNT"
+   ],
+   "first_seen_at": "2026-12-15T02:47:16.326Z",
+   "is_new": true
+  },
   {
    "source": "bithumb",
    "kind": "notice",
@@ -21,7 +48,7 @@
    "published_at": "2026-12-15T01:30:00.000Z",
    "tickers": [],
    "first_seen_at": "2026-12-15T01:47:18.513Z",
-   "is_new": true
+   "is_new": false
   },
   {
    "source": "bithumb",
@@ -102,7 +129,7 @@
    "source": "bithumb",
    "kind": "notice",
    "category": "입출금",
-   "title": "디와이디엑스(DYDX) 입출금 일시 중지 안내 (12/14 오후 8시~)",
+   "title": "디와이디엑스(DYDX) 입출금 일시 중지 안내 (12/15 재개)",
    "url": "https://feed.bithumb.com/notice/1656129",
    "published_at": "2026-12-11T08:30:00.000Z",
    "tickers": [
