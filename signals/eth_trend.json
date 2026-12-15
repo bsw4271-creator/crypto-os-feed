@@ -3,8 +3,8 @@
   "coin": "ETH",
   "role": "그림자 신호 — 주문 없음, 그록봇은 읽지 않음",
   "strategy": "trading-hq 이슈 #7 후보 ETH (이슈 #5와 같은 규칙)",
-  "computed_at": "2026-12-15T12:47:41.299Z",
-  "computed_at_kst": "2026-12-15 21:47 KST",
+  "computed_at": "2026-12-15T16:47:20.177Z",
+  "computed_at_kst": "2026-12-16 01:47 KST",
   "rule": "방어로: 4시간 종가 < 200 EMA 그리고 < 직전 25봉 최저가. 정상으로: 종가 > 200 EMA 그리고 > 직전 25봉 최고가. 그 밖에는 유지.",
   "disclaimer": "모의 단계 신호입니다. 투자 권유가 아니며 실거래 여부는 소유자가 정합니다.",
   "status": "ok",
@@ -14,19 +14,19 @@
     "S": "USDC"
   },
   "bar": {
-    "open_time": "2026-12-15T08:00:00.000Z",
-    "close_time": "2026-12-15T12:00:00.000Z",
-    "close_time_kst": "2026-12-15 21:00 KST",
-    "open": 1364.5,
-    "high": 1390.1,
-    "low": 1349.7,
-    "close": 1386.2
+    "open_time": "2026-12-15T12:00:00.000Z",
+    "close_time": "2026-12-15T16:00:00.000Z",
+    "close_time_kst": "2026-12-16 01:00 KST",
+    "open": 1386.4,
+    "high": 1411,
+    "low": 1370.8,
+    "close": 1384.6
   },
   "evidence": {
-    "ema200": 1661.6,
+    "ema200": 1658.84,
     "prior25_high": 1496,
-    "prior25_low": 1352.9,
-    "close_vs_ema200_pct": -16.57,
+    "prior25_low": 1349.7,
+    "close_vs_ema200_pct": -16.53,
     "would_turn_defense": false,
     "would_turn_normal": false
   },
@@ -111,20 +111,20 @@
   ],
   "funding_7d": {
     "hours": 168,
-    "sum_pct": 0.0836,
-    "annualized_pct": 4.36,
+    "sum_pct": 0.0817,
+    "annualized_pct": 4.26,
     "note": "양수면 롱이 냄. P(선물 1배 롱)는 정상 상태일 때 이 비용을 낸다."
   },
   "shadow": {
     "note": "추가 30% 층 그림자 계산(주문 없음, 모의 기간 기록용). V1: 정상 + 종가 > 200일 평균. V3: V1 + 종가 < 직전 10봉 최저가면 끔.",
-    "sma1200": 2053.77,
+    "sma1200": 2053.23,
     "V1_extra_on": false,
     "V3_extra_on": false
   },
   "data": {
     "source": "Hyperliquid ETH 선물 4시간봉 (candleSnapshot, 공개 info API)",
     "bars": 4999,
-    "first_bar": "2024-09-03T08:00:00.000Z",
+    "first_bar": "2024-09-03T12:00:00.000Z",
     "gaps": 0,
     "recent_gaps": 0,
     "first_change_in_window": "2024-10-10T00:00:00.000Z"
