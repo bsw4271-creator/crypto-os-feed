@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-15T13:47:17.343Z",
+ "generated_at": "2026-12-15T14:47:15.578Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,68 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 5,
  "items": [
+  {
+   "source": "coinbase",
+   "kind": "listing",
+   "title": "Coinbase 새 상품 SUI-INR (상태 online, 경매 모드)",
+   "url": "https://exchange.coinbase.com/trade/SUI-INR",
+   "published_at": "2026-12-15T14:47:15.578Z",
+   "tickers": [
+    "SUI"
+   ],
+   "first_seen_at": "2026-12-15T14:47:15.578Z",
+   "is_new": true
+  },
+  {
+   "source": "coinbase",
+   "kind": "listing",
+   "title": "Coinbase 새 상품 DOGE-INR (상태 online, 경매 모드)",
+   "url": "https://exchange.coinbase.com/trade/DOGE-INR",
+   "published_at": "2026-12-15T14:47:15.578Z",
+   "tickers": [
+    "DOGE"
+   ],
+   "first_seen_at": "2026-12-15T14:47:15.578Z",
+   "is_new": true
+  },
+  {
+   "source": "coinbase",
+   "kind": "listing",
+   "title": "Coinbase 새 상품 NEAR-INR (상태 online, 경매 모드)",
+   "url": "https://exchange.coinbase.com/trade/NEAR-INR",
+   "published_at": "2026-12-15T14:47:15.578Z",
+   "tickers": [
+    "NEAR"
+   ],
+   "first_seen_at": "2026-12-15T14:47:15.578Z",
+   "is_new": true
+  },
+  {
+   "source": "coinbase",
+   "kind": "listing",
+   "title": "Coinbase 새 상품 HYPE-INR (상태 online, 경매 모드)",
+   "url": "https://exchange.coinbase.com/trade/HYPE-INR",
+   "published_at": "2026-12-15T14:47:15.578Z",
+   "tickers": [
+    "HYPE"
+   ],
+   "first_seen_at": "2026-12-15T14:47:15.578Z",
+   "is_new": true
+  },
+  {
+   "source": "coinbase",
+   "kind": "listing",
+   "title": "Coinbase 새 상품 XRP-INR (상태 online, 경매 모드)",
+   "url": "https://exchange.coinbase.com/trade/XRP-INR",
+   "published_at": "2026-12-15T14:47:15.578Z",
+   "tickers": [
+    "XRP"
+   ],
+   "first_seen_at": "2026-12-15T14:47:15.578Z",
+   "is_new": true
+  },
   {
    "source": "binance",
    "kind": "delisting",
@@ -590,6 +650,7 @@
   "DOGE-BTC",
   "DOGE-EUR",
   "DOGE-GBP",
+  "DOGE-INR",
   "DOGE-USD",
   "DOGE-USDT",
   "DOGINME-USD",
@@ -717,6 +778,7 @@
   "HONEY-USD",
   "HOPR-USD",
   "HOPR-USDT",
+  "HYPE-INR",
   "HYPE-USD",
   "HYPER-USD",
   "ICNT-USD",
@@ -860,6 +922,7 @@
   "NCT-EUR",
   "NCT-USD",
   "NCT-USDT",
+  "NEAR-INR",
   "NEAR-USD",
   "NEAR-USDT",
   "NEON-USD",
@@ -1045,6 +1108,7 @@
   "STRK-USD",
   "STX-USD",
   "STX-USDT",
+  "SUI-INR",
   "SUI-USD",
   "SUKU-EUR",
   "SUKU-USD",
@@ -1168,6 +1232,7 @@
   "XRP-BTC",
   "XRP-EUR",
   "XRP-GBP",
+  "XRP-INR",
   "XRP-USD",
   "XRP-USDT",
   "XSGD-USDC",
