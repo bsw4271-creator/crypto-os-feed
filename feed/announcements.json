@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-15T09:47:15.923Z",
+ "generated_at": "2026-12-15T10:47:17.044Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -20,6 +20,17 @@
    "published_at": "2026-12-15T09:30:02.742Z",
    "tickers": [],
    "first_seen_at": "2026-12-15T09:47:15.923Z",
+   "is_new": false
+  },
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "안내",
+   "title": "잊고 계셨던 소중한 자산 지금 찾아가세요! '2,345억 원' 휴면 자산 찾기 캠페인",
+   "url": "https://feed.bithumb.com/notice/1656207",
+   "published_at": "2026-12-15T09:29:26.000Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-15T10:47:17.044Z",
    "is_new": true
   },
   {
@@ -318,19 +329,6 @@
    "published_at": "2026-12-08T16:35:00.000Z",
    "tickers": [],
    "first_seen_at": "2026-12-08T17:47:17.076Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "notice",
-   "category": "입출금",
-   "title": "루나2(LUNA2) 출금 일시 중지 안내 (12/11 재개)",
-   "url": "https://feed.bithumb.com/notice/1656083",
-   "published_at": "2026-12-08T10:00:00.000Z",
-   "tickers": [
-    "LUNA2"
-   ],
-   "first_seen_at": "2026-12-08T11:47:25.634Z",
    "is_new": false
   }
  ],
