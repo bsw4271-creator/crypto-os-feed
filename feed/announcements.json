@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-16T08:47:24.587Z",
+ "generated_at": "2026-12-16T09:47:20.513Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,21 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 1,
+ "new_count": 2,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "입출금",
+   "title": "파로스(PROS) 입출금 일시 중지 안내 (12/18 오전 10시~)",
+   "url": "https://feed.bithumb.com/notice/1656234",
+   "published_at": "2026-12-16T09:00:00.000Z",
+   "tickers": [
+    "PROS"
+   ],
+   "first_seen_at": "2026-12-16T09:47:20.513Z",
+   "is_new": true
+  },
   {
    "source": "binance",
    "kind": "listing",
@@ -20,6 +33,19 @@
    "published_at": "2026-12-16T08:45:08.862Z",
    "tickers": [],
    "first_seen_at": "2026-12-16T08:47:24.587Z",
+   "is_new": false
+  },
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "입출금",
+   "title": "인젝티브(INJ) 입출금 일시 중지 안내 (12/17 오후 6시~)",
+   "url": "https://feed.bithumb.com/notice/1656233",
+   "published_at": "2026-12-16T08:30:00.000Z",
+   "tickers": [
+    "INJ"
+   ],
+   "first_seen_at": "2026-12-16T09:47:20.513Z",
    "is_new": true
   },
   {
@@ -457,19 +483,6 @@
     "MEV"
    ],
    "first_seen_at": "2026-12-09T11:47:15.040Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "listing",
-   "category": "이벤트",
-   "title": "총 1억원 상당, 새턴(STRN) 원화마켓 추가 기념 에어드랍 이벤트",
-   "url": "https://feed.bithumb.com/notice/1656109",
-   "published_at": "2026-12-09T08:50:00.000Z",
-   "tickers": [
-    "STRN"
-   ],
-   "first_seen_at": "2026-12-09T09:47:17.679Z",
    "is_new": false
   }
  ],
