@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-16T05:47:15.804Z",
+ "generated_at": "2026-12-16T06:47:27.191Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,30 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 1,
+ "new_count": 2,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "점검",
+   "title": "정부24 점검으로 인한 주민등록증 진위확인 서비스 일시 중단 안내",
+   "url": "https://feed.bithumb.com/notice/1656061",
+   "published_at": "2026-12-16T06:00:00.000Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-16T06:47:27.191Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
+   "kind": "listing",
+   "category": "신규서비스",
+   "title": "미체결 주문, 더이상 기다리지 말고 즉시 체결! \"빠른체결\" 오픈 안내",
+   "url": "https://feed.bithumb.com/notice/1656231",
+   "published_at": "2026-12-16T05:50:06.000Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-16T06:47:27.191Z",
+   "is_new": true
+  },
   {
    "source": "binance",
    "kind": "delisting",
@@ -20,7 +42,7 @@
    "published_at": "2026-12-16T05:00:18.635Z",
    "tickers": [],
    "first_seen_at": "2026-12-16T05:47:15.804Z",
-   "is_new": true
+   "is_new": false
   },
   {
    "source": "bithumb",
@@ -427,19 +449,6 @@
     "STRN"
    ],
    "first_seen_at": "2026-12-09T09:47:17.679Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "listing",
-   "category": "마켓 추가",
-   "title": "새턴(STRN) 원화 마켓 추가",
-   "url": "https://feed.bithumb.com/notice/1656108",
-   "published_at": "2026-12-09T06:21:56.000Z",
-   "tickers": [
-    "STRN"
-   ],
-   "first_seen_at": "2026-12-09T06:47:23.501Z",
    "is_new": false
   }
  ],
