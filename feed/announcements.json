@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-17T02:47:16.884Z",
+ "generated_at": "2026-12-17T03:47:24.600Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -14,6 +14,19 @@
  "items": [
   {
    "source": "bithumb",
+   "kind": "listing",
+   "category": "마켓 추가",
+   "title": "젠레이어(GEN) 원화 마켓 추가",
+   "url": "https://feed.bithumb.com/notice/1656260",
+   "published_at": "2026-12-17T03:15:52.000Z",
+   "tickers": [
+    "GEN"
+   ],
+   "first_seen_at": "2026-12-17T03:47:24.600Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
    "kind": "notice",
    "category": "입출금",
    "title": "아카시네트워크(AKT) 입출금 일시 중지 안내 (12/17 오후 8시~)",
@@ -23,7 +36,7 @@
     "AKT"
    ],
    "first_seen_at": "2026-12-17T02:47:16.884Z",
-   "is_new": true
+   "is_new": false
   },
   {
    "source": "bithumb",
@@ -339,7 +352,7 @@
    "source": "bithumb",
    "kind": "notice",
    "category": "입출금",
-   "title": "콘플럭스(CFX) 입출금 일시 중지 안내",
+   "title": "콘플럭스(CFX) 입출금 일시 중지 안내 (12/17 재개)",
    "url": "https://feed.bithumb.com/notice/1656131",
    "published_at": "2026-12-12T23:36:02.000Z",
    "tickers": [
@@ -486,16 +499,6 @@
     "IOST"
    ],
    "first_seen_at": "2026-12-10T06:47:19.510Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "listing",
-   "title": "Binance Adds New JPY Spot Trading Pairs and Launches Zero Maker Fee Promotion - 2026-12-14",
-   "url": "https://www.binance.com/en/support/announcement/b267fc0660104973be898182153a9b5d",
-   "published_at": "2026-12-10T03:00:05.482Z",
-   "tickers": [],
-   "first_seen_at": "2026-12-10T03:47:16.038Z",
    "is_new": false
   }
  ],
