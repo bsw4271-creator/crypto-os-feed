@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-17T05:47:23.000Z",
+ "generated_at": "2026-12-17T06:47:21.226Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,13 +10,26 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 1,
  "items": [
   {
    "source": "bithumb",
    "kind": "listing",
+   "category": "이벤트",
+   "title": "총 1.9억원 상당, 젠레이어(GEN) 원화마켓 추가 기념 에어드랍 이벤트",
+   "url": "https://feed.bithumb.com/notice/1656264",
+   "published_at": "2026-12-17T06:10:00.000Z",
+   "tickers": [
+    "GEN"
+   ],
+   "first_seen_at": "2026-12-17T06:47:21.226Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
+   "kind": "listing",
    "category": "마켓 추가",
-   "title": "젠레이어(GEN) 원화 마켓 추가",
+   "title": "젠레이어(GEN) 원화 마켓 추가 (거래 오픈 오후 4시 예정)",
    "url": "https://feed.bithumb.com/notice/1656260",
    "published_at": "2026-12-17T03:15:52.000Z",
    "tickers": [
@@ -474,18 +487,6 @@
     "NEAR"
    ],
    "first_seen_at": "2026-12-10T10:47:15.923Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "listing",
-   "title": "Binance Will Resume Listing of Predict (PREDICT)",
-   "url": "https://www.binance.com/en/support/announcement/4fb175c80b8240c2aa9155c2d0ee3db2",
-   "published_at": "2026-12-10T06:30:04.654Z",
-   "tickers": [
-    "PREDICT"
-   ],
-   "first_seen_at": "2026-12-10T06:47:19.510Z",
    "is_new": false
   }
  ],
