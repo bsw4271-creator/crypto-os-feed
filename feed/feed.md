@@ -1,32 +1,32 @@
 # Crypto OS 브리핑 피드
 
-- 생성: 2026-12-18 22:47 KST (UTC 2026-12-18T13:47:20.766Z)
-- 다음 갱신 예상: 2026-12-18T15:47:20.766Z 까지. 이 시각이 지났으면 피드가 멈춘 것.
-- 시장: **neutral** · BTC 24h -2.82% · 7d -5.21% · 24h 상승 7/15
+- 생성: 2026-12-18 23:47 KST (UTC 2026-12-18T14:47:30.470Z)
+- 다음 갱신 예상: 2026-12-18T16:47:30.470Z 까지. 이 시각이 지났으면 피드가 멈춘 것.
+- 시장: **risk_off** · BTC 24h -3.20% · 7d -5.32% · 24h 상승 5/15
 - 스테이블코인 공급: 281.9B USD · 1일 0.30% · 7일 0.09%
-- 큰 지갑 이동(이더리움, 1M USD 이상): 6건 · 거래소로 0.0M · 거래소에서 0.0M
-  - 13:24Z Wintermute 4 ← 0xce438514 · USDC 1.9M USD
-  - 13:05Z Wintermute 4 ← 0xce438514 · USDC 1.8M USD
-  - 12:47Z Wintermute 4 → 0xeae7380d · USDC 14.9M USD
-  - 12:47Z Wintermute 4 → 0x32d4703e · USDC 14.9M USD
-  - 12:47Z Wintermute 4 → 0x5392bd00 · USDC 14.9M USD
+- 큰 지갑 이동(이더리움, 1M USD 이상): 7건 · 거래소로 0.0M · 거래소에서 0.0M
+  - 14:44Z Wintermute 4 ← 0xce438514 · USDC 1.2M USD
+  - 14:27Z Wintermute 4 → 0xeae7380d · USDC 1.4M USD
+  - 14:26Z Wintermute 4 → 0x5392bd00 · USDC 1.4M USD
+  - 14:26Z Wintermute 4 → 0x5392bd00 · USDC 1.5M USD
+  - 14:24Z Wintermute 4 ← 0x3578e2a8 · USDC 1.4M USD
 - 고래 이동은 OS 위험 검사 대상 아님 · OS Smart Money는 이 피드에 미포함
 - 분석 참고용 데이터입니다. 매매 신호나 투자 권유가 아닙니다.
 
 | 종목 | 품질 | 가격 | 24h | 7d | RSI | BB위치 | 지금 롱 진입 | 지금 롱 청산 | 지금 숏 진입 | HL 현물 | HL 선물 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| BTCUSDT | ok | 44322.4 | -2.82% | -5.21% | 39.79 | 0.18 | — | — | bounce_fade | UBTC/USDC (-0.66%) | BTC (-0.61%, OI -0.87%) |
-| ETHUSDT | ok | 1431.55 | -0.67% | -1.48% | 47.80 | 0.31 | — | — | bounce_fade | UETH/USDC (-0.34%) | ETH (-0.30%, OI 0.20%) |
-| SOLUSDT | ok | 55.19 | -3.06% | -3.78% | 40.19 | 0.25 | — | — | bounce_fade | USOL/USDC (-0.64%) | SOL (-0.56%, OI 0.71%) |
-| HYPEUSDT | ok | 64.66 | -1.01% | 9.24% | 56.34 | 0.71 | — | — | — | HYPE/USDC (-1.61%) | HYPE (-1.66%, OI -1.32%) |
-| ZROUSDT | ok | 0.659 | 0.46% | 2.81% | 50.33 | 0.39 | ema | — | — | — | ZRO (-0.32%, OI 0.00%) |
-| ZECUSDT | ok | 644.4 | -3.76% | -11.08% | 43.45 | 0.30 | — | — | — | — | ZEC (-0.97%, OI -0.03%) |
-| XRPUSDT | ok | 0.7572 | -1.08% | -2.50% | 45.40 | 0.21 | — | — | bounce_fade | — | XRP (-0.65%, OI -0.32%) |
-| ENAUSDT | ok | 0.1147 | 1.50% | 18.74% | 51.65 | 0.20 | — | — | — | — | ENA (-0.72%, OI -0.93%) |
-| WLDUSDT | ok | 0.2227 | 7.38% | 10.47% | 53.93 | 0.16 | — | — | — | — | WLD (-0.92%, OI 0.66%) |
-| XMRUSDT | ok | 356.79 | -0.94% | 9.13% | 48.71 | 0.34 | — | ema | ema, bounce_fade | — | XMR (-0.80%, OI -0.22%) |
-| NEARUSDT | ok | 2.256 | -3.09% | -14.58% | 45.31 | 0.36 | — | ema | ema | — | NEAR (-0.51%, OI 0.04%) |
-| PUMPUSDT | ok | 0.002622 | 3.84% | 11.48% | 66.53 | 0.92 | — | — | — | — | PUMP (0.00%, OI -0.74%) |
-| VVVUSDT | ok | 26.597 | 1.76% | 19.90% | 58.31 | 0.74 | — | — | bounce_fade | — | VVV (-0.32%, OI -0.24%) |
-| kFLOKIUSDT | ok | 0.015279 | 4.14% | 8.41% | 50.40 | 0.40 | — | — | bounce_fade | — | kFLOKI (2.09%, OI -3.16%) |
-| LITUSDT | ok | 2.4775 | 0.39% | 27.46% | 60.27 | 0.69 | — | — | — | — | LIT (-1.11%, OI 0.06%) |
+| BTCUSDT | ok | 44106.2 | -3.20% | -5.32% | 37.10 | 0.13 | — | ema | ema, bounce_fade, breakdown | UBTC/USDC (2.66%) | BTC (2.70%, OI -1.92%) |
+| ETHUSDT | ok | 1426.9 | -1.42% | -1.20% | 45.80 | 0.28 | — | — | bounce_fade | UETH/USDC (3.53%) | ETH (3.57%, OI -0.54%) |
+| SOLUSDT | ok | 54.86 | -3.81% | -3.84% | 37.06 | 0.19 | — | ema | ema, bounce_fade, breakdown | USOL/USDC (2.36%) | SOL (2.43%, OI -0.58%) |
+| HYPEUSDT | ok | 63.5 | -3.45% | 8.23% | 46.62 | 0.45 | — | — | bounce_fade | HYPE/USDC (1.74%) | HYPE (1.65%, OI -0.48%) |
+| ZROUSDT | ok | 0.649 | -1.07% | 0.93% | 43.49 | 0.19 | — | ema | ema, bounce_fade | — | ZRO (2.27%, OI 0.13%) |
+| ZECUSDT | ok | 638.5 | -4.12% | -10.49% | 39.08 | 0.22 | — | — | bounce_fade | — | ZEC (3.93%, OI -0.59%) |
+| XRPUSDT | ok | 0.751 | -1.59% | -2.33% | 40.70 | 0.09 | — | ema | ema, bounce_fade, breakdown | — | XRP (2.19%, OI -2.19%) |
+| ENAUSDT | ok | 0.1138 | 0.35% | 19.04% | 47.86 | 0.12 | — | — | bounce_fade | — | ENA (2.16%, OI -0.55%) |
+| WLDUSDT | ok | 0.2207 | 3.47% | 10.29% | 50.42 | 0.01 | — | — | bounce_fade | — | WLD (2.16%, OI -0.42%) |
+| XMRUSDT | ok | 353.87 | -2.02% | 9.57% | 45.37 | 0.21 | — | — | bounce_fade | — | XMR (1.66%, OI -0.67%) |
+| NEARUSDT | ok | 2.243 | -2.44% | -13.66% | 42.06 | 0.29 | — | — | bounce_fade | — | NEAR (2.48%, OI 1.11%) |
+| PUMPUSDT | ok | 0.002611 | 3.00% | 12.69% | 62.64 | 0.80 | — | ema | ema, bounce_fade | — | PUMP (2.60%, OI -0.14%) |
+| VVVUSDT | ok | 27.002 | 2.43% | 22.78% | 63.85 | 1.04 | — | bb | — | — | VVV (2.83%, OI 0.07%) |
+| LITUSDT | ok | 2.4483 | -0.81% | 27.91% | 51.93 | 0.44 | — | ema | ema, bounce_fade | — | LIT (0.74%, OI 0.90%) |
+| kFLOKIUSDT | ok | 0.015414 | 4.86% | 9.54% | 52.32 | 0.52 | — | — | — | — | kFLOKI (1.17%, OI -2.00%) |
