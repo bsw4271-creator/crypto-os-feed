@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-18T01:47:36.718Z",
+ "generated_at": "2026-12-18T02:47:32.417Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,21 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 1,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "listing",
+   "category": "신규서비스",
+   "title": "코인 이자받기(고정형 스테이킹) 트론(TRX) 오픈 안내",
+   "url": "https://feed.bithumb.com/notice/1656261",
+   "published_at": "2026-12-18T02:06:50.000Z",
+   "tickers": [
+    "TRX"
+   ],
+   "first_seen_at": "2026-12-18T02:47:32.417Z",
+   "is_new": true
+  },
   {
    "source": "bithumb",
    "kind": "notice",
@@ -131,7 +144,7 @@
    "source": "bithumb",
    "kind": "notice",
    "category": "입출금",
-   "title": "인젝티브(INJ) 입출금 일시 중지 안내 (12/17 오후 6시~)",
+   "title": "인젝티브(INJ) 입출금 일시 중지 안내 (12/18 재개)",
    "url": "https://feed.bithumb.com/notice/1656233",
    "published_at": "2026-12-16T08:30:00.000Z",
    "tickers": [
@@ -488,32 +501,6 @@
     "MAPO"
    ],
    "first_seen_at": "2026-12-11T07:47:19.444Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "notice",
-   "category": "입출금",
-   "title": "퓨저니스트(ACE) 토큰 스왑 및 거래/출금 재개 일정 안내",
-   "url": "https://feed.bithumb.com/notice/1656125",
-   "published_at": "2026-12-11T02:05:00.000Z",
-   "tickers": [
-    "ACE"
-   ],
-   "first_seen_at": "2026-12-11T02:47:16.023Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "warning",
-   "category": "거래유의",
-   "title": "퓨저니스트(ACE) 거래유의종목 지정",
-   "url": "https://feed.bithumb.com/notice/1656124",
-   "published_at": "2026-12-11T02:00:00.000Z",
-   "tickers": [
-    "ACE"
-   ],
-   "first_seen_at": "2026-12-11T02:47:16.023Z",
    "is_new": false
   }
  ],
