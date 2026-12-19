@@ -3,8 +3,8 @@
   "coin": "HYPE",
   "role": "그림자 신호 — 주문 없음, 그록봇은 읽지 않음, 실거래 후보 아님",
   "strategy": "trading-hq 이슈 #7 후보 HYPE (이슈 #5와 같은 규칙, 자료 수집용)",
-  "computed_at": "2026-12-19T04:47:45.826Z",
-  "computed_at_kst": "2026-12-19 13:47 KST",
+  "computed_at": "2026-12-19T08:47:47.935Z",
+  "computed_at_kst": "2026-12-19 17:47 KST",
   "rule": "방어로: 4시간 종가 < 200 EMA 그리고 < 직전 25봉 최저가. 정상으로: 종가 > 200 EMA 그리고 > 직전 25봉 최고가. 그 밖에는 유지.",
   "disclaimer": "모의 단계 신호입니다. 투자 권유가 아니며 실거래 여부는 소유자가 정합니다.",
   "status": "ok",
@@ -14,19 +14,19 @@
     "S": "HYPE 보유"
   },
   "bar": {
-    "open_time": "2026-12-19T00:00:00.000Z",
-    "close_time": "2026-12-19T04:00:00.000Z",
-    "close_time_kst": "2026-12-19 13:00 KST",
-    "open": 66.425,
-    "high": 67.235,
-    "low": 65.794,
-    "close": 66.442
+    "open_time": "2026-12-19T04:00:00.000Z",
+    "close_time": "2026-12-19T08:00:00.000Z",
+    "close_time_kst": "2026-12-19 17:00 KST",
+    "open": 66.442,
+    "high": 66.457,
+    "low": 65.803,
+    "close": 66.016
   },
   "evidence": {
-    "ema200": 64.77,
-    "prior25_high": 66.8,
+    "ema200": 64.78,
+    "prior25_high": 67.235,
     "prior25_low": 59.1,
-    "close_vs_ema200_pct": 2.58,
+    "close_vs_ema200_pct": 1.9,
     "would_turn_defense": false,
     "would_turn_normal": false
   },
@@ -111,7 +111,7 @@
   ],
   "funding_7d": {
     "hours": 168,
-    "sum_pct": 0.1467,
+    "sum_pct": 0.1468,
     "annualized_pct": 7.65,
     "note": "양수면 롱이 냄. P(선물 1배 롱)는 정상 상태일 때 이 비용을 낸다."
   },
@@ -123,7 +123,7 @@
   },
   "data": {
     "source": "Hyperliquid HYPE 선물 4시간봉 (candleSnapshot, 공개 info API)",
-    "bars": 4463,
+    "bars": 4464,
     "first_bar": "2024-12-05T08:00:00.000Z",
     "gaps": 0,
     "recent_gaps": 0,
