@@ -14,7 +14,7 @@
 - **LP 헷지:** `lp_hedge_rules.md`(https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/lp_hedge_rules.md). 지금은 1단계(모의)라 그 전략으로도 주문하지 않는다. 그록봇이 할 일은 그 문서 1절의 지갑 기능 점검(읽기만) 한 번이다. 실거래가 시작되면 그록봇은 그 규칙서만 운용한다.
 - 방향매매 재개는 소유자가 직접 말할 때만 한다.
 - **BTC 추세 방어(모의, 2026-12-12 소유자 승인):** `btc_trend_rules.md`(https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/btc_trend_rules.md). 포지션이 없어도 매시 루틴에서 그 문서 2절을 함께 한다. 모의 단계라 그 전략으로 주문하지 않는다.
-- **HYPE 추세(실거래 준비, 2026-12-21 소유자 결정):** `hype_trend_rules.md`(https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/hype_trend_rules.md). 배정 100 USD, HYPE 선물 1배 롱↔현금, 격리 마진. **소유자가 "HYPE 실거래 시작"이라고 말하기 전에는 이 문서로 주문하지 않는다.**
+- **HYPE 추세(실거래 중, 2026-12-21 11:44 KST 소유자 시작 지시):** `hype_trend_rules.md`(https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/hype_trend_rules.md). 배정 100 USD, HYPE 선물 1배 롱↔현금, 격리 마진. 이 전략의 주문·기록은 그 문서만 따른다.
 
 ## 1. 금액 한도
 - 테스트 지갑 총액(증거금 포함 전체 자금): **110 USD 이하**. 이 지갑 밖의 자금은 어떤 경우에도 쓰지 않으며, 지갑에 돈을 더 넣자고 제안하지 않는다.
