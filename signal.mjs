@@ -4,6 +4,7 @@
 import { mkdirSync, readFileSync, writeFileSync, appendFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { BAR_MS, COINS, DEFENSE, NORMAL, buildSignal, logLine, parseCandles } from './lib/trend.mjs';
+import { paperStep } from './lib/paper.mjs';
 
 export const INFO_URL = 'https://api.hyperliquid.xyz/info';
 export const ALLOWED = new Set(['candleSnapshot', 'fundingHistory']);
@@ -46,7 +47,7 @@ export async function compute(post, nowMs, coin = 'BTC') {
   } catch {
     fundingRows = null; // funding is reference only; the state does not depend on it
   }
-  return { bars, sig: buildSignal({ bars, fundingRows, nowMs, coin }) };
+  return { bars, fundingRows, sig: buildSignal({ bars, fundingRows, nowMs, coin }) };
 }
 
 /** Write only when the closed bar or the state changed, so the file's computed_at is the time of the latest bar. */
@@ -81,6 +82,15 @@ export function drillSignal(sig, state, nowMs) {
   };
 }
 
+/** Shadow paper ledger (ETH, HYPE): one step per new bar, stored next to the signal. */
+export function savePaper(outDir, sig, fundingRows) {
+  const file = join(outDir, `${COINS[sig.coin].file.replace('_trend', '')}_paper.json`);
+  const prev = existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null;
+  const next = paperStep(prev, sig, fundingRows);
+  if (next && next !== prev) writeFileSync(file, JSON.stringify(next, null, 2) + '\n');
+  return next;
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const arg = (k, d) => {
     const i = process.argv.indexOf(k);
@@ -102,8 +112,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // shadow signals: a failure here never blocks the BTC file above
   for (const coin of ['ETH', 'HYPE']) {
     try {
-      const s = (await compute(post, now, coin)).sig;
+      const { sig: s, fundingRows } = await compute(post, now, coin);
       const w = save(arg('--out', 'signals'), s);
+      const pp = savePaper(arg('--out', 'signals'), s, fundingRows);
+      if (pp) console.log(`[그림자 모의] ${coin} ${pp.position ?? (pp.long ? '롱(보유)' : '현금')} S ${pp.return_S_pct ?? 0}% P ${pp.return_P_pct ?? 0}% 거래 ${pp.trades.length}`);
       console.log(`[그림자] ${coin} status=${s.status} state=${s.state} bar=${s.bar?.close_time_kst} close=${s.bar?.close} written=${w.written}`);
     } catch (e) {
       console.log(`[그림자] ${coin} ERROR ${String(e?.message ?? e).slice(0, 200)}`);

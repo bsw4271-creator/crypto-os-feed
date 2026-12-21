@@ -10,6 +10,7 @@ Crypto OS의 **공개 브리핑 피드**입니다. 그록봇 등 AI가 링크 �
 - BTC 추세 신호(JSON, 4시간봉): https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/signals/btc_trend.json
 - BTC 추세 방어 규칙서: https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/btc_trend_rules.md
 - 그림자 신호(주문 없음, 그록봇은 읽지 않음): `signals/eth_trend.json`, `signals/hype_trend.json` — trading-hq 이슈 #7, BTC와 같은 규칙
+- 그림자 자동 모의(주문 없음): `signals/eth_paper.json`, `signals/hype_paper.json` — 상태를 정한 4시간봉 종가 체결, S 0.10%·P 0.065%+펀딩, 2026-12-21 시작
 
 ## 담는 것 / 담지 않는 것
 - 담는 것: 바이낸스 현물 공개 시세로 계산한 1시간 봉 지표(RSI·MACD·볼린저·EMA/SMA), 24시간·7일 등락, 모의매매 4가지 전략의 현재 신호, 단순 시장 국면, **데이터 품질 표시**
