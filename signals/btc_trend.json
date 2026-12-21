@@ -3,8 +3,8 @@
   "coin": "BTC",
   "role": "실행용 (그록봇 규칙서 btc_trend_rules.md)",
   "strategy": "trading-hq 이슈 #5 BTC 추세 방어 (설계서 v3)",
-  "computed_at": "2026-12-21T00:48:01.373Z",
-  "computed_at_kst": "2026-12-21 09:48 KST",
+  "computed_at": "2026-12-21T04:47:51.162Z",
+  "computed_at_kst": "2026-12-21 13:47 KST",
   "rule": "방어로: 4시간 종가 < 200 EMA 그리고 < 직전 25봉 최저가. 정상으로: 종가 > 200 EMA 그리고 > 직전 25봉 최고가. 그 밖에는 유지.",
   "disclaimer": "모의 단계 신호입니다. 투자 권유가 아니며 실거래 여부는 소유자가 정합니다.",
   "status": "ok",
@@ -14,19 +14,19 @@
     "S": "USDC"
   },
   "bar": {
-    "open_time": "2026-12-20T20:00:00.000Z",
-    "close_time": "2026-12-21T00:00:00.000Z",
-    "close_time_kst": "2026-12-21 09:00 KST",
-    "open": 46864,
-    "high": 46944,
-    "low": 45681,
-    "close": 46418
+    "open_time": "2026-12-21T00:00:00.000Z",
+    "close_time": "2026-12-21T04:00:00.000Z",
+    "close_time_kst": "2026-12-21 13:00 KST",
+    "open": 46419,
+    "high": 46457,
+    "low": 45502,
+    "close": 45558
   },
   "evidence": {
-    "ema200": 53391.54,
+    "ema200": 53313.59,
     "prior25_high": 47468,
-    "prior25_low": 42489,
-    "close_vs_ema200_pct": -13.06,
+    "prior25_low": 43708,
+    "close_vs_ema200_pct": -14.55,
     "would_turn_defense": false,
     "would_turn_normal": false
   },
@@ -117,14 +117,14 @@
   },
   "shadow": {
     "note": "추가 30% 층 그림자 계산(주문 없음, 모의 기간 기록용). V1: 정상 + 종가 > 200일 평균. V3: V1 + 종가 < 직전 10봉 최저가면 끔.",
-    "sma1200": 68881.93,
+    "sma1200": 68866.27,
     "V1_extra_on": false,
     "V3_extra_on": false
   },
   "data": {
     "source": "Hyperliquid BTC 선물 4시간봉 (candleSnapshot, 공개 info API)",
     "bars": 4999,
-    "first_bar": "2024-09-08T20:00:00.000Z",
+    "first_bar": "2024-09-09T00:00:00.000Z",
     "gaps": 0,
     "recent_gaps": 0,
     "first_change_in_window": "2024-12-20T12:00:00.000Z"
