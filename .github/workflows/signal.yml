@@ -40,11 +40,6 @@ jobs:
           node watch.mjs --out signals && cat signals/grok_watch.json | head -60
         env:
           GROK_HL_ADDRESS: '0xdfc24b077bc1425ad1dea75bcb6f8158e10df303'
-      - name: Watch the real bot account (branch runs only; prints status, never the address)
-        if: github.ref != 'refs/heads/main'
-        run: node watch.mjs --out signals && node -e "const w=require('./signals/grok_watch.json');console.log(JSON.stringify({target:w.signal_target,actual:w.actual,hype:w.hype,other_perps:w.other_perps,account_value:w.account_value,alerts:w.alerts}))"
-        env:
-          GROK_HL_ADDRESS: ${{ secrets.GROK_HL_ADDRESS }}
       - name: Keep the bars for independent recomputation (branch runs only)
         if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
