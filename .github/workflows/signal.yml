@@ -12,7 +12,7 @@ on:
         required: false
         default: ''
   pull_request: # a PR touching the signal code runs it on real data without committing
-    paths: [signal.mjs, lib/trend.mjs, tests/trend.test.mjs, .github/workflows/signal.yml]
+    paths: [signal.mjs, lib/trend.mjs, tests/trend.test.mjs, watch.mjs, lib/watch.mjs, tests/watch.test.mjs, .github/workflows/signal.yml]
 permissions:
   contents: write
 concurrency:
@@ -33,6 +33,13 @@ jobs:
         run: node signal.mjs --out signals --dump-bars /tmp/btc_4h_bars.json ${DRILL:+--drill "$DRILL"}
         env:
           DRILL: ${{ inputs.drill }}
+      - name: Watch parse check on real data (branch runs only; public HLP vault address, not the bot)
+        if: github.ref != 'refs/heads/main'
+        run: |
+          node --test tests/watch.test.mjs
+          node watch.mjs --out signals && cat signals/grok_watch.json | head -60
+        env:
+          GROK_HL_ADDRESS: '0xdfc24b077bc1425ad1dea75bcb6f8158e10df303'
       - name: Keep the bars for independent recomputation (branch runs only)
         if: github.ref != 'refs/heads/main'
         uses: actions/upload-artifact@v4
