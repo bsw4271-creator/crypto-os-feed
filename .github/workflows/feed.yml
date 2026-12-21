@@ -34,6 +34,12 @@ jobs:
         if: github.ref == 'refs/heads/main'
         continue-on-error: true
         run: node book.mjs --out costs
+      - name: Grok HYPE watch (bot account vs signal; read-only, address from secret)
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: node watch.mjs --out signals
+        env:
+          GROK_HL_ADDRESS: ${{ secrets.GROK_HL_ADDRESS }}
       - name: Branch check (branch runs never commit)
         if: github.ref != 'refs/heads/main'
         run: |
