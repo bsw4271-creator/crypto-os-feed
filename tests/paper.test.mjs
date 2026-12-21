@@ -57,3 +57,11 @@ test('savePaper writes <coin>_paper.json next to the signal and only for new bar
   savePaper(dir, sig(1, '방어', 50, 'ETH'), fund(0));
   assert.ok(existsSync(join(dir, 'eth_paper.json')));
 });
+
+test('hold and half-half are tracked from the start close', () => {
+  let p = paperStep(null, sig(0, '방어', 100), fund(0));
+  p = paperStep(p, sig(1, '방어', 120), fund(0));
+  assert.ok(Math.abs(p.equity_hold - 100 * (1 - COST.S) * 1.2) < 1e-3);
+  assert.ok(Math.abs(p.equity_half_half - (0.5 * p.equity_hold + 0.5 * 100)) < 1e-3);
+  assert.equal(p.start_close, 100);
+});
