@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-22T10:47:38.044Z",
+ "generated_at": "2026-12-22T11:32:19.705Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,29 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 2,
  "items": [
+  {
+   "source": "binance",
+   "kind": "listing",
+   "title": "Binance Exchange Adds New Kuaishou Technology, Meituan, and GraniteShares 2x Long NVDA ETF bStocks Trading Pairs on Binance Spot/Convert - 2026-12-23",
+   "url": "https://www.binance.com/en/support/announcement/dcff9afdd5564e5fb81b12de68dcf9c3",
+   "published_at": "2026-12-22T11:30:03.636Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-22T11:32:19.705Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "이벤트,수수료 이벤트",
+   "title": "[AI 트레이드 킷 1조 돌파] 빗썸이 AI로 한번 더 앞서갑니다! 감사 이벤트 진행!",
+   "url": "https://feed.bithumb.com/notice/1656363",
+   "published_at": "2026-12-22T09:57:20.000Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-22T11:32:19.705Z",
+   "is_new": true
+  },
   {
    "source": "binance",
    "kind": "delisting",
@@ -472,16 +493,6 @@
    "title": "Binance Margin Will Delist PNUT on 2026-12-16",
    "url": "https://www.binance.com/en/support/announcement/2f39c62edfab485c8b9127b7ea4d14a9",
    "published_at": "2026-12-15T11:45:14.987Z",
-   "tickers": [],
-   "first_seen_at": "2026-12-15T11:47:15.047Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "delisting",
-   "title": "Binance Futures Will Delist Multiple USDⓈ-M Perpetual Contracts",
-   "url": "https://www.binance.com/en/support/announcement/5509303d02154d9295146ce0a4a3177f",
-   "published_at": "2026-12-15T11:14:51.164Z",
    "tickers": [],
    "first_seen_at": "2026-12-15T11:47:15.047Z",
    "is_new": false
