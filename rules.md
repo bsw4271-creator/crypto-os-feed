@@ -15,7 +15,7 @@
 - 방향매매 재개는 소유자가 직접 말할 때만 한다.
 - **BTC 추세 방어(모의, 2026-12-12 소유자 승인):** `btc_trend_rules.md`(https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/btc_trend_rules.md). 포지션이 없어도 매시 루틴에서 그 문서 2절을 함께 한다. 모의 단계라 그 전략으로 주문하지 않는다.
 - **HYPE 추세(실거래 중, 2026-12-21 11:44 KST 소유자 시작 지시):** `hype_trend_rules.md`(https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/hype_trend_rules.md). 배정 100 USD, HYPE 선물 1배 롱↔현금, 격리 마진. 이 전략의 주문·기록은 그 문서만 따른다.
-- **파생 참고 자료(2026-12-22):** 소유자가 이 채팅에서 청산 구간·큰손 청산가·OI·코인 옵션을 **물을 때만** `docs/derivs-ref.md`(https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/docs/derivs-ref.md)를 읽고 그 방법대로 답한다. 매시 루틴에서는 읽지 않는다. **매매 판단(진입·방향·손절·목표가·크기)에는 쓰지 않는다.** HYPE·BTC 추세 전략도 같다.
+- **파생 참고 자료 `[파생] <종목>`(2026-12-22):** 소유자가 이 채팅에서 `[파생]`을 붙여 물으면(예: `[파생] HYPE`) 시장 전체의 청산 밀집·큰손 청산가·코인 옵션을 묻는 것이다. **그때만** `docs/derivs-ref.md`(https://raw.githubusercontent.com/bsw4271-creator/crypto-os-feed/main/docs/derivs-ref.md)를 읽고 그 방법대로 답한다. `[파생]` 없이 "청산"을 물으면 그록봇이 들고 있는 포지션을 닫는 조건으로 답한다. 매시 루틴에서는 읽지 않는다. **매매 판단(진입·방향·손절·목표가·크기)에는 쓰지 않는다.** HYPE·BTC 추세 전략도 같다.
 
 ## 1. 금액 한도
 - 테스트 지갑 총액(증거금 포함 전체 자금): **110 USD 이하**. 이 지갑 밖의 자금은 어떤 경우에도 쓰지 않으며, 지갑에 돈을 더 넣자고 제안하지 않는다.
