@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-22T07:47:18.956Z",
+ "generated_at": "2026-12-22T08:47:20.447Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,7 +10,7 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 1,
+ "new_count": 0,
  "items": [
   {
    "source": "binance",
@@ -20,7 +20,7 @@
    "published_at": "2026-12-22T07:40:03.229Z",
    "tickers": [],
    "first_seen_at": "2026-12-22T07:47:18.956Z",
-   "is_new": true
+   "is_new": false
   },
   {
    "source": "bithumb",
@@ -505,16 +505,6 @@
    "published_at": "2026-12-15T09:29:26.000Z",
    "tickers": [],
    "first_seen_at": "2026-12-15T10:47:17.044Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "listing",
-   "title": "Binance Futures Will Launch Multiple USDⓈ-Margined TradFi Perpetual Contract (2026-12-18)",
-   "url": "https://www.binance.com/en/support/announcement/fb1d142e0ac148b29bfde744e5f50928",
-   "published_at": "2026-12-15T08:15:30.894Z",
-   "tickers": [],
-   "first_seen_at": "2026-12-15T08:47:16.151Z",
    "is_new": false
   }
  ],
