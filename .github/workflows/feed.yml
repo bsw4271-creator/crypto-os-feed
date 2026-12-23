@@ -16,7 +16,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      # The newest commit of the branch, not the commit that was current when this run was queued: a run that waited
+      # behind another one used to start from old files, fail to save on conflicts, and could repeat a Telegram alert.
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -40,9 +44,20 @@ jobs:
         run: node watch.mjs --out signals
         env:
           GROK_HL_ADDRESS: ${{ secrets.GROK_HL_ADDRESS }}
+      # One message only when a signal flips, a signal file breaks, or the bot watch raises an alert (lib/alert.mjs).
+      # Skipped until both secrets exist. What was already told is kept in signals/telegram_state.json, saved below.
+      - name: Telegram alert
+        id: alert
+        if: github.ref == 'refs/heads/main'
+        continue-on-error: true
+        run: node alert.mjs --dir signals
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
       - name: Branch check (branch runs never commit)
         if: github.ref != 'refs/heads/main'
         run: |
+          node alert.mjs --dir signals --dry
           node -e "
           const a = JSON.parse(require('fs').readFileSync('feed/announcements.json','utf8'));
           const n = (m) => console.log('::notice::' + String(m).slice(0, 900));
@@ -59,3 +74,6 @@ jobs:
           git commit -q -m "피드 갱신 $(TZ=Asia/Seoul date '+%Y-%m-%d %H:%M') KST"
           for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
           exit 1
+      - name: Mark the run failed when the Telegram alert did not go out (the next run sends it again)
+        if: steps.alert.outcome == 'failure'
+        run: exit 1
