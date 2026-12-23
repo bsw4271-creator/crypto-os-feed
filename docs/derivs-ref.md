@@ -7,11 +7,11 @@
 
 ## 1. 읽을 파일
 - 한 종목(약 2KB): `https://raw.githubusercontent.com/bsw4271-creator/derivs-dashboard/data/signals/<ID>.json`
-- 여러 종목이나 `[파생] 전체`(약 5KB): https://raw.githubusercontent.com/bsw4271-creator/derivs-dashboard/data/brief.txt
+- 여러 종목이나 `[파생] 전체`(약 7KB): https://raw.githubusercontent.com/bsw4271-creator/derivs-dashboard/data/brief.txt
 - `<ID>`
-  - 코인: BTC, ETH, SOL, HYPE, XRP, ZEC
-  - 주식·ETF·원자재: NVDA, TSLA, GOOGL, AAPL, AMZN, META, MSFT, AMD, MU, SNDK, INTC, MSTR, COIN, CRCL, ANT, SPCX, HYUNDAI, SOXL, EWY, CL (`xyz:`를 뺀 이름)
-  - 하이퍼리퀴드와 이름이 다른 것: SKHX → `SKHYNIX`, SMSN → `SAMSUNG`, GOLD → `XAU`, SP500 → `SPY`, XYZ100 → `QQQ`
+  - 코인: BTC, ETH, SOL, HYPE, XRP, ZEC, TAO, NEAR, WLD, XMR, ENA, STRK
+  - 주식·ETF·원자재: NVDA, TSLA, GOOGL, AAPL, AMZN, META, MSFT, AMD, MU, SNDK, INTC, MSTR, COIN, CRCL, ANT, SPCX, PLTR, HYUNDAI, SOXL, EWY, KORU, DRAM, CL (`xyz:`를 뺀 이름)
+  - 하이퍼리퀴드와 이름이 다른 것: SKHX → `SKHYNIX`, SMSN → `SAMSUNG`, GOLD → `XAU`, SILVER → `XAG`, SP500 → `SPY`, XYZ100 → `QQQ`
 - SPY·QQQ는 ETF 가격이라 SP500·XYZ100과 숫자가 다르다. 가격 대신 `distPct`(지금 가격에서 몇 %)로 답한다.
 - 목록에 없는 종목은 "자료가 없다"고 답한다. 비슷한 종목으로 대신하지 않는다.
 - 파일은 한 번만 읽는다. 못 읽으면 "자료를 읽지 못했다"고 답하고 숫자를 추측하지 않는다.
@@ -31,7 +31,7 @@
 | `options.week` | 이번 주 만기의 맥스페인 `maxPain`, 만기까지 예상 변동폭 `expMovePct`(%) | 데리비트 자료로 계산 |
 | `options.putWall45d`, `options.callWall45d` | 45일 안 만기에서 OI가 가장 많은 풋·콜 행사가 | 데리비트 자료로 계산 |
 
-- `options`가 비어 있는 종목이 있다(ZEC, 주식, 원자재). 미국 주식 옵션은 공개할 수 없는 자료라 파일에 없다. 물으면 아래 화면을 안내한다.
+- `options`가 비어 있는 종목이 있다(BTC·ETH·SOL·HYPE·XRP 말고는 모두). 미국 주식 옵션은 공개할 수 없는 자료라 파일에 없다. 물으면 아래 화면을 안내한다.
 
 ## 4. 답하는 형식
 다섯 줄 안으로 답하고, 롱·숏 의견이나 주문 제안을 덧붙이지 않는다. 아래 숫자는 예시다.

@@ -35,8 +35,8 @@
 
 ## 3. 파생 파일
 `https://raw.githubusercontent.com/bsw4271-creator/derivs-dashboard/data/signals/<ID>.json` (약 2KB)
-- `<ID>`는 `xyz:`를 뺀 이름이다: BTC, ETH, SOL, HYPE, XRP, ZEC, NVDA, TSLA, GOOGL, AAPL, AMZN, META, MSFT, AMD, MU, SNDK, INTC, MSTR, COIN, CRCL, ANT, SPCX, HYUNDAI, SOXL, EWY, CL
-- 이름이 다른 것: GOLD → `XAU`, SKHX → `SKHYNIX`, SMSN → `SAMSUNG`, SP500 → `SPY`, XYZ100 → `QQQ`. SPY와 QQQ는 가격 단위가 달라 `distPct`(지금 가격에서 몇 %)만 본다.
+- `<ID>`는 `xyz:`를 뺀 이름이다: BTC, ETH, SOL, HYPE, XRP, ZEC, TAO, NEAR, WLD, XMR, ENA, STRK, NVDA, TSLA, GOOGL, AAPL, AMZN, META, MSFT, AMD, MU, SNDK, INTC, MSTR, COIN, CRCL, ANT, SPCX, PLTR, HYUNDAI, SOXL, EWY, KORU, DRAM, CL
+- 이름이 다른 것: GOLD → `XAU`, SILVER → `XAG`, SKHX → `SKHYNIX`, SMSN → `SAMSUNG`, SP500 → `SPY`, XYZ100 → `QQQ`. SPY와 QQQ는 가격 단위가 달라 `distPct`(지금 가격에서 몇 %)만 본다.
 - 목록에 없는 종목이거나, 파일을 못 읽었거나, `generatedAt`이 3시간 넘게 지났으면 `view`를 `자료없음`으로 쓴다. 비슷한 종목으로 대신하지 않는다.
 
 ## 4. 순풍과 역풍 고르기
