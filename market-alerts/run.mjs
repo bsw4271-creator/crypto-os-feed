@@ -16,8 +16,10 @@ import * as dart from './sources/dart.mjs';
 import * as prices from './sources/prices.mjs';
 import * as listings from './sources/listings.mjs';
 import * as news from './sources/news.mjs';
+import * as whales from './sources/whales.mjs';
+import * as stables from './sources/stables.mjs';
 
-export const SOURCES = [auctions, macro, prices, news, dart, listings];
+export const SOURCES = [auctions, macro, stables, prices, news, dart, listings, whales];
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** 새 상태. 저장 파일이 없거나 깨졌으면 처음부터(지난 소식을 쏟아내지 않고 기준선만 잡는다). */

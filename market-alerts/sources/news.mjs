@@ -1,13 +1,16 @@
 // 뉴스 묶음. 언론사가 공개한 RSS의 제목만 읽는다. 규칙은 news.json.
-// 한 매체의 단독 기사나 소문이 바로 울리지 않게, 서로 다른 매체 여러 곳이 같은 일을 보도할 때만 알린다.
+// 한 매체의 단독 기사나 소문이 바로 울리지 않게, 보통은 서로 다른 매체 여러 곳이 같은 일을 보도할 때만 알린다.
+// 코인 매체의 해킹·출금 중단 같은 사고는 늦으면 쓸모가 없어 한 곳만 보도해도 알리고, 그렇다고 적는다(거래소이거나 금액이 클 때).
 import { createHash } from 'node:crypto';
 import { HOUR, MIN, kst } from '../lib/time.mjs';
 import { parseFeed } from '../lib/xml.mjs';
+import { isChannel, parseChannel, unbracket } from '../lib/channel.mjs';
 
 export const id = 'news';
 export const label = '뉴스';
 const KEEP = 3 * HOUR;
 const COOL = 12 * HOUR;
+const STORY = 72 * HOUR; // 같은 사고의 뒷이야기는 사흘 동안 다시 알리지 않는다
 
 const cache = new Map();
 
@@ -17,6 +20,7 @@ const cache = new Map();
  * 영어는 낱말 경계를 지킨다("Meta"가 "metal"에 걸리지 않게).
  */
 export function has(title, word) {
+  if (word === '*') return true;
   let re = cache.get(word);
   if (!re) {
     const body = word.trim().split(/\s+/).map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
@@ -26,11 +30,13 @@ export function has(title, word) {
   return re.test(title);
 }
 
-export function match(title, rules) {
+/** coin: 코인 전문 매체의 제목인가. 코인 매체에서만 보는 대상 묶음이 있다. */
+export function match(title, rules, coin = false) {
   if (rules.skip.some((x) => title.includes(x))) return [];
   let t = title;
   for (const x of rules.strip) t = t.split(x).join(' ');
-  const targets = rules.targets.filter((g) => g.words.some((w) => has(t, w)));
+  // "메타플래닛"처럼 빼기 낱말이면서 스스로 대상인 이름은 원래 제목에서 찾는다
+  const targets = rules.targets.filter((g) => (coin || !rules.coinOnly.has(g.group)) && g.words.some((w) => has(rules.strip.includes(w) ? title : t, w)));
   if (!targets.length) return [];
   const out = [];
   for (const e of rules.events) {
@@ -46,53 +52,138 @@ function headline(list) {
   return [...list].sort((a, b) => score(a) - score(b) || a.at - b.at)[0];
 }
 
-export function pick({ now, cand, told, rules, room }) {
+// 사고 제목에서 이름이 아닌 흔한 낱말. 한글은 조사가 붙으므로 앞부분만 본다("해킹으로", "거래소서")
+const COMMON_EN = /^(the|and|for|after|with|from|over|into|says?|said|its|has|was|crypto|bitcoin|ethereum|solana|exchange|protocol|defi|wallets?|hot|users?|funds?|million|billion|hack(s|ed|er|ers)?|exploit(s|ed|er)?|stolen|theft|drain(s|ed)?|halts?|halted|pauses?|paused|suspends?|suspended|withdrawals?|deposits?|security|breach|incident|attack(s|er|ers)?|worth|about|more|than|loses|lost|loss|losses|cover|bridge|vault|chain|network|token|tokens|btc|eth|sol|bnb|usdt|usdc|turkish|korean|first|new|via)$/i;
+const COMMON_KO = /^(암호화폐|가상자산|비트코인$|이더리움|솔라나|코인$|거래소|디파이|프로토콜|해킹|해커|탈취|유출|입출금|출금|입금|중단|정지|발생|피해|규모|달러|긴급|속보|보안|사고|공격|추정|의심|의혹|자산|이용자|사용자|체인$|네트워크|핫월렛|지갑|브리지|브릿지|볼트|취약점|익스플로잇|튀르키예|무단|발행|일시|최소|약$|총$)/;
+const tokens = (t) => [...new Set(t.replace(/[^\p{L}\p{N}\s]/gu, ' ').toLowerCase().split(/\s+/))].filter((x) => x.length >= (/[가-힣]/.test(x) ? 2 : 3) && !/^\d/.test(x) && !COMMON_EN.test(x) && !COMMON_KO.test(x));
+
+// 한글 이름과 영어 이름을 견주기 위한 닿소리 뼈대: 파리부 = Paribu = "prp", 바이낸스 = Binance = "pnns"
+const CHO = ['k', 'k', 'n', 't', 't', 'r', 'm', 'p', 'p', 's', 's', '', 's', 's', 's', 'k', 't', 'p', 'h'];
+const JONG = ['', 'k', 'k', 'ks', 'n', 'n', 'n', 't', 'r', 'rk', 'rm', 'rp', 'rs', 'rt', 'rp', 'r', 'm', 'p', 'ps', 's', 's', 'n', 's', 's', 'k', 't', 'p', 't'];
+const SOUND = { b: 'p', f: 'p', v: 'p', p: 'p', g: 'k', c: 'k', q: 'k', k: 'k', d: 't', t: 't', l: 'r', r: 'r', j: 's', z: 's', s: 's', x: 'ks', m: 'm', n: 'n', h: 'h' };
+export const bones = (w) =>
+  /[가-힣]/.test(w)
+    ? [...w].map((c) => { const n = c.charCodeAt(0) - 0xac00; return n < 0 || n > 11171 ? '' : CHO[Math.floor(n / 588)] + JONG[n % 28]; }).join('')
+    : [...w.toLowerCase().replace(/c(?=[eiy])/g, 's').replace(/ph/g, 'p').replace(/([a-z])\1/g, '$1')].map((c) => SOUND[c] ?? '').join('');
+function near(a, b) {
+  if (a === b || a.startsWith(b) || b.startsWith(a)) return true;
+  if (/[가-힣]/.test(a) === /[가-힣]/.test(b)) return false;
+  const [x, y] = [bones(a), bones(b)];
+  return Math.min(x.length, y.length) >= 3 && x.replace(/s$/, '') === y.replace(/s$/, '');
+}
+
+/** 같은 사고인가: 이름처럼 보이는 낱말이 하나라도 겹치면 같은 이야기로 본다(파리부/파리부가/Paribu) */
+export const sameStory = (a, b) => a.some((x) => x.length >= 3 && b.some((y) => y.length >= 3 && near(x, y)));
+
+/** 제목에 적힌 달러 금액. 여러 개면 큰 것, 없으면 null. "35억 GALA"처럼 달러가 아닌 수량은 세지 않는다. */
+export function dollars(title) {
+  const unit = { 만: 1e4, 억: 1e8, 조: 1e12, k: 1e3, m: 1e6, b: 1e9, thousand: 1e3, million: 1e6, billion: 1e9 };
+  const out = [];
+  for (const m of title.matchAll(/(\$)?\s?(\d[\d,]*(?:\.\d+)?)\s?(만|억|조|thousand|million|billion|[kmb](?![a-z]))?\s?(달러|USDT|USDC|USD)?/gi))
+    if (m[1] || m[4]) out.push(Number(m[2].replace(/,/g, '')) * (unit[m[3]?.toLowerCase()] ?? 1));
+  return out.length ? Math.max(...out) : null;
+}
+
+/** 사고 묶음에 필요한 매체 수. 큰 금액, 출금 중단, 거래소 사고는 한 곳, 금액을 모르면 두 곳, 작은 금액뿐이면 알리지 않는다. */
+export function storyNeed(titles, minUsd) {
+  const usd = titles.map(dollars).filter((x) => x !== null);
+  if (usd.some((x) => x >= minUsd) || titles.some((t) => /출금 ?(중단|정지)|withdrawals/i.test(t))) return 1;
+  if (usd.length) return Infinity;
+  return titles.some((t) => /거래소|exchange/i.test(t)) ? 1 : 2;
+}
+
+export function pick({ now, cand, told, rules, room, coinRoom = room, stories = [], minUsd = 5e6 }) {
+  const events = new Map(rules.events.map((e) => [e.name, e]));
+  const groupOf = new Map(rules.targets.map((g) => [g.name, g.group]));
   const groups = new Map();
-  for (const c of cand)
+  const add = (k, c) => groups.set(k, [...(groups.get(k) ?? []), c]);
+  const clusters = [];
+  for (const c of [...cand].sort((a, b) => a.at - b.at))
     for (const k of c.p) {
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(c);
+      if (!events.get(k.split('|')[1])?.story) {
+        add(k, c);
+        continue;
+      }
+      const w = tokens(c.t);
+      let hit = clusters.find((x) => x.k0 === k && sameStory(x.w, w));
+      if (hit) hit.w = [...new Set([...hit.w, ...w])];
+      else clusters.push((hit = { k0: k, k: `${k}|${c.id}`, w }));
+      add(hit.k, c);
     }
-  const need = new Map(rules.events.map((e) => [e.name, e.need]));
+  const words = new Map(clusters.map((x) => [x.k, x.w]));
+  // 이름 낱말이 없는 제목도 되풀이하지 않게, 알린 기사 자체에 표시를 남긴다
+  const done = (k) => (words.has(k) ? groups.get(k).some((c) => c.sent) || stories.some((s) => now - s.t < STORY && sameStory(s.w, words.get(k))) : now - (told[k] ?? 0) < COOL);
+  const mark = (k) => {
+    if (!words.has(k)) told[k] = now;
+    else {
+      for (const c of groups.get(k)) c.sent = true;
+      stories.push({ t: now, w: words.get(k) });
+    }
+  };
   const ready = [];
   for (const [k, list] of groups) {
-    if (now - (told[k] ?? 0) < COOL) continue;
+    if (done(k) || list.every((x) => x.old)) continue; // 새로 넣은 매체의 지난 기사만으로는 울리지 않는다
     const outlets = new Set(list.map((x) => x.o));
-    const n = need.get(k.split('|')[1]) ?? 99;
+    const n = words.has(k) ? storyNeed(list.map((x) => x.t), minUsd) : events.get(k.split('|')[1])?.need ?? 99;
     const flash = n <= 2 && list.some((x) => /[[(]속보[\])]/.test(x.t));
     if (outlets.size >= n || flash) ready.push({ k, list, outlets: outlets.size });
   }
   ready.sort((a, b) => b.outlets - a.outlets);
   const items = [];
+  let used = 0;
+  let coinUsed = 0;
   for (const r of ready) {
-    if (now - (told[r.k] ?? 0) < COOL) continue; // 앞의 묶음에서 같은 기사들로 이미 알림
-    told[r.k] = now;
+    if (done(r.k)) continue; // 앞의 묶음에서 같은 기사들로 이미 알림
+    mark(r.k);
     // 같은 기사들이 다른 사건 이름으로도 걸리면 한 번만 알린다
     const ids = new Set(r.list.map((x) => x.id));
-    for (const [k, list] of groups) if (k !== r.k && list.filter((x) => ids.has(x.id)).length * 2 >= list.length) told[k] = now;
-    if (items.length >= room) continue;
-    const h = headline(r.list);
+    for (const [k, list] of groups) if (k !== r.k && !done(k) && list.filter((x) => ids.has(x.id)).length * 2 >= list.length) mark(k);
     const [target, event] = r.k.split('|');
-    items.push({ key: `${r.k}|${now}`, icon: '🗞', title: h.t, lines: [`${target} · ${event} · 매체 ${r.outlets}곳 보도`], url: h.u, source: h.o, at: h.at });
+    const coin = rules.coinGroups.has(groupOf.get(target));
+    const urgent = events.get(event)?.story; // 사고 소식은 하루 상한에 막히지 않는다
+    if (!urgent && (coin ? coinUsed >= coinRoom : used >= room)) continue;
+    if (!urgent) coin ? coinUsed++ : used++;
+    const h = headline(r.list);
+    items.push({
+      key: `${target}|${event}|${now}|${h.id}`,
+      icon: urgent ? '🚨' : coin ? '🪙' : '🗞',
+      title: h.t,
+      lines: [`${urgent ? event : `${target} · ${event}`} · ${r.outlets === 1 ? '한 곳 보도(아직 확인 전일 수 있음)' : `매체 ${r.outlets}곳 보도`}`],
+      url: h.u,
+      source: h.o,
+      at: h.at,
+      ...(coin ? { tag: '코인' } : {}),
+      coin: coin && !urgent,
+      general: !coin,
+    });
   }
   return items;
 }
 
-export const due = ({ now, sst }) => now - (sst.at ?? 0) >= 10 * MIN - 20_000;
+export const due = ({ now, sst }) => now - (sst.at ?? 0) >= 5 * MIN - 20_000;
 
 export async function check({ now, cfg, sst, http }) {
   const rules = cfg.news;
   sst.memo ??= {};
   sst.cand ??= [];
   sst.told ??= {};
+  sst.stories ??= [];
+  sst.feedAt ??= {};
+  // 이 기록이 없던 때부터 읽던 매체는 이미 아는 매체로 본다
+  sst.known ??= sst.ready ? Object.keys(sst.memo) : [];
   const errors = [];
   let read = 0;
+  const turn = rules.feeds.filter((f) => now - (sst.feedAt[f.url] ?? 0) >= f.every * MIN - 20_000);
   const lists = await Promise.all(
-    rules.feeds.map(async (f) => {
+    turn.map(async (f) => {
+      sst.feedAt[f.url] = now;
       try {
-        const xml = await http.changed(f.url, (sst.memo[f.url] ??= {}), { timeout: 12_000, tries: 1 });
+        const body = await http.changed(f.url, (sst.memo[f.url] ??= {}), { timeout: 12_000, tries: 1 });
+        const list = body === null ? [] : isChannel(f.url) ? parseChannel(body).map((x) => ({ ...x, title: unbracket(x.title) })) : parseFeed(body).items;
         read++;
-        return xml === null ? [] : parseFeed(xml).items.map((x) => ({ ...x, o: f.outlet }));
+        const old = !sst.known.includes(f.url);
+        if (old) sst.known.push(f.url);
+        return list.map((x) => ({ title: x.title, url: x.url, at: x.at, o: f.outlet, coin: f.coin, old }));
       } catch (e) {
         delete sst.memo[f.url];
         errors.push(`${f.outlet}: ${e.message}`);
@@ -100,26 +191,32 @@ export async function check({ now, cfg, sst, http }) {
       }
     }),
   );
-  if (!read) throw new Error('언론사 RSS를 하나도 못 읽음');
+  if (turn.length && !read) throw new Error('언론사 RSS를 하나도 못 읽음');
   const have = new Set(sst.cand.map((c) => c.id));
   for (const x of lists.flat()) {
     if (!x.title || !x.at || now - x.at > KEEP || x.at - now > 10 * MIN) continue;
-    const p = match(x.title, rules).map((m) => m.key);
+    const p = match(x.title, rules, x.coin).map((m) => m.key);
     const cid = createHash('sha1').update(`${x.o}|${x.title}`).digest('hex').slice(0, 12);
     if (!p.length || have.has(cid)) continue;
     have.add(cid);
-    sst.cand.push({ id: cid, o: x.o, t: x.title, u: x.url, at: x.at, p });
+    sst.cand.push({ id: cid, o: x.o, t: x.title, u: x.url, at: x.at, p, ...(x.old ? { old: true } : {}) });
   }
   sst.cand = sst.cand.filter((c) => now - c.at <= KEEP);
   for (const [k, t] of Object.entries(sst.told)) if (now - t > COOL) delete sst.told[k];
-  for (const k of Object.keys(sst.memo)) if (!rules.feeds.some((f) => f.url === k)) delete sst.memo[k];
+  sst.stories = sst.stories.filter((x) => now - x.t < STORY);
+  for (const m of [sst.memo, sst.feedAt]) for (const k of Object.keys(m)) if (!rules.feeds.some((f) => f.url === k)) delete m[k];
 
   const day = kst(now).ymd;
   if (sst.day?.ymd !== day) sst.day = { ymd: day, n: 0 };
   const first = !sst.ready;
-  const items = pick({ now, cand: sst.cand, told: sst.told, rules, room: first ? 0 : Math.max(0, cfg.newsMax - sst.day.n) });
-  sst.day.n += items.length;
+  const left = (max, n) => (first ? 0 : Math.max(0, max - (n ?? 0)));
+  const found = pick({ now, cand: sst.cand, told: sst.told, stories: sst.stories, rules, minUsd: cfg.hackMin, room: left(cfg.newsMax, sst.day.n), coinRoom: left(cfg.coinNewsMax, sst.day.c) });
+  const items = first ? [] : found.map(({ coin, general, ...x }) => {
+    if (general) sst.day.n++;
+    if (coin) sst.day.c = (sst.day.c ?? 0) + 1;
+    return x;
+  });
   sst.at = now;
   sst.ready = true;
-  return { items, note: `RSS ${read}/${rules.feeds.length}개 읽음, 후보 ${sst.cand.length}건${errors.length ? ` / ${errors.join('; ')}` : ''}`, errors };
+  return { items, note: `매체 ${read}/${turn.length}개 읽음, 후보 ${sst.cand.length}건${errors.length ? ` / ${errors.join('; ')}` : ''}`, errors };
 }

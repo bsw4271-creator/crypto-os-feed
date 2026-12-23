@@ -1,11 +1,13 @@
 // 거래소 공지 가운데 상장·상장폐지·거래유의만. 출처: 바이낸스 공지, 빗썸 공지 API, 코인베이스 상품 목록(모두 키 없음).
-// 업비트와 바이비트는 깃허브 서버의 접속을 막고 있어 넣지 못한다(crypto-os-feed에서 2026-11-14 확인).
+// 업비트는 깃허브 서버의 접속을 막아, 공식 텔레그램 채널(@upbit_news)의 공개 미리보기로 읽는다. 바이비트는 넣지 못했다.
 import { DAY, MIN } from '../lib/time.mjs';
+import { parseChannel } from '../lib/channel.mjs';
 
 export const id = 'listings';
 export const label = '거래소 공지';
 const BINANCE = (cat) => `https://www.binance.com/bapi/composite/v1/public/cms/article/list/query?type=1&catalogId=${cat}&pageNo=1&pageSize=15`;
 const BITHUMB = 'https://api.bithumb.com/v1/notices?count=20';
+const UPBIT = 'https://t.me/s/upbit_news';
 const COINBASE = 'https://api.exchange.coinbase.com/products';
 
 const names = (t) => [...t.matchAll(/([^\s,()]+)\(([A-Z0-9]{1,15})\)/g)].map((m) => `${m[1]}(${m[2]})`);
@@ -26,6 +28,18 @@ export function bithumbTitle(t, category) {
   if (/마켓 추가/.test(category) && /원화 마켓 추가/.test(t)) return { icon: '🆕', title: `빗썸 원화 상장: ${who}` };
   if (/거래지원종료/.test(category)) return { icon: '⛔', title: `빗썸 거래지원 종료: ${who}` };
   if (/거래유의/.test(category) && /지정(?! 해제)/.test(t)) return { icon: '⚠️', title: `빗썸 거래유의 지정: ${who}` };
+  return null;
+}
+
+/** 업비트 공지 첫 줄 → { title, icon } 또는 null. 연장·해제·시각 변경 같은 후속 공지는 뺀다. */
+export function upbitTitle(t) {
+  if (!/^\[거래\]/.test(t) || /변경|연장|해제|완료|이벤트/.test(t)) return null;
+  const who = names(t).join(', ');
+  if (!who) return null;
+  if (/KRW.*마켓 디지털 자산 추가/.test(t)) return { icon: '🆕', title: `업비트 원화마켓 추가: ${who}` };
+  if (/신규 거래지원/.test(t)) return { icon: '🆕', title: `업비트 신규 상장: ${who}` };
+  if (/거래지원 종료/.test(t)) return { icon: '⛔', title: `업비트 거래지원 종료: ${who}` };
+  if (/유의 ?종목 지정/.test(t)) return { icon: '⚠️', title: `업비트 거래유의 지정: ${who}` };
   return null;
 }
 
@@ -64,6 +78,7 @@ export async function check({ now, sst, http }) {
         return { key: `bt|${url ?? n.title}`, at: Number.isFinite(at) ? at : null, url, source: '빗썸', hit: bithumbTitle(String(n.title ?? ''), [].concat(n.categories ?? n.category ?? []).join(',')) };
       });
     }),
+    part('업비트', async () => parseChannel(await http.text(UPBIT)).map((p) => ({ key: `up|${p.id}`, at: p.at, url: p.url, source: '업비트', hit: upbitTitle(p.title) }))),
     part('코인베이스', async (first) => {
       const list = await http.json(COINBASE);
       if (!Array.isArray(list)) throw new Error('형식이 바뀜');
@@ -75,7 +90,7 @@ export async function check({ now, sst, http }) {
       return first ? [] : bases.filter((b) => !known.has(b)).map((b) => ({ key: `cb|${b}`, at: now, url: `https://exchange.coinbase.com/trade/${b}-USD`, source: '코인베이스', hit: { icon: '🆕', title: `코인베이스 새 달러 시장: ${b}` } }));
     }),
   ]);
-  if (errors.length === 4) throw new Error(errors[0]);
+  if (errors.length === 5) throw new Error(errors[0]);
   const items = [];
   const titles = new Set();
   for (const x of found) {
@@ -88,5 +103,5 @@ export async function check({ now, sst, http }) {
   for (const [k, t] of Object.entries(sst.seen)) if (now - t > 60 * DAY) delete sst.seen[k];
   sst.at = now;
   sst.ready = true;
-  return { items, note: `${4 - errors.length}/4곳 읽음${errors.length ? ` / ${errors.join('; ')}` : ''}`, errors };
+  return { items, note: `${5 - errors.length}/5곳 읽음${errors.length ? ` / ${errors.join('; ')}` : ''}`, errors };
 }

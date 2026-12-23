@@ -9,6 +9,8 @@ export const SOURCE_IDS = {
   한국공시: 'dart',
   가격급변: 'prices',
   거래소공지: 'listings',
+  고래입금: 'whales',
+  스테이블코인: 'stables',
   뉴스: 'news',
 };
 
@@ -51,6 +53,14 @@ export function parseConfig(text) {
   need(quiet === null || (Array.isArray(quiet) && quiet.length === 2 && quiet.every((x) => toMins(x) !== null)), '"소리없는시간"은 ["00:00", "07:00"] 꼴이어야 해요');
   const newsMax = j['뉴스하루최대'] ?? 8;
   need(Number.isInteger(newsMax) && newsMax >= 0, '"뉴스하루최대"는 0 이상의 정수여야 해요');
+  const hackMin = j['코인사고_최소달러'] ?? 5e6;
+  need(typeof hackMin === 'number' && hackMin >= 0, '"코인사고_최소달러"는 0 이상의 숫자여야 해요');
+  const whaleMin = j['고래_최소개수'] ?? 3000;
+  need(typeof whaleMin === 'number' && whaleMin > 0, '"고래_최소개수"는 0보다 큰 숫자여야 해요');
+  const coinNewsMax = j['코인뉴스하루최대'] ?? 5;
+  need(Number.isInteger(coinNewsMax) && coinNewsMax >= 0, '"코인뉴스하루최대"는 0 이상의 정수여야 해요');
+  const stable = j['스테이블코인_기준'] ?? 1;
+  need(typeof stable === 'number' && stable >= 0.3 && stable <= 20, '"스테이블코인_기준"은 0.3에서 20 사이 숫자(%)여야 해요');
   const years = j['국채입찰_만기'] ?? [];
   need(Array.isArray(years) && years.every((x) => Number.isInteger(x) && x >= 1 && x <= 30), '"국채입찰_만기"는 [2, 10, 30] 꼴이어야 해요');
 
@@ -68,7 +78,7 @@ export function parseConfig(text) {
       return { code, id: xyz ? `xyz:${code}` : code, th: v, xyz };
     });
   const prices = [...th('가격급변_코인', false), ...th('가격급변_주식_지수_원자재', true)];
-  return { on, sound, quiet, newsMax, years: new Set(years), dart, prices };
+  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, years: new Set(years), dart, prices };
 }
 
 export function parseNews(text) {
@@ -79,7 +89,9 @@ export function parseNews(text) {
   need(Array.isArray(j['매체']) && j['매체'].length > 0, '"매체" 목록이 비었어요');
   const feeds = j['매체'].map((f) => {
     need(typeof f['이름'] === 'string' && /^https:\/\//.test(f['주소'] ?? ''), `"매체"의 ${f['이름'] ?? '?'} 주소가 https로 시작하지 않아요`);
-    return { outlet: f['이름'], url: f['주소'] };
+    const every = f['간격'] ?? 10;
+    need(Number.isInteger(every) && every >= 5, `"매체"의 ${f['이름']} 간격은 5 이상의 정수(분)여야 해요`);
+    return { outlet: f['이름'], url: f['주소'], coin: f['코인'] === true, every };
   });
   need(isMap(j['대상']), '"대상" 묶음이 없어요');
   const targets = [];
@@ -88,7 +100,8 @@ export function parseNews(text) {
   const events = j['사건'].map((e) => {
     need(Array.isArray(e['낱말']) && Array.isArray(e['어디에']) && Number.isInteger(e['매체수']) && e['매체수'] >= 1, `"사건"의 ${e['이름'] ?? '?'} 항목이 이상해요`);
     for (const g of e['어디에']) need(g in j['대상'], `"사건"의 ${e['이름']}: "${g}"라는 대상 묶음이 없어요`);
-    return { name: e['이름'], words: e['낱말'], not: e['빼는낱말'] ?? [], groups: new Set(e['어디에']), need: e['매체수'] };
+    return { name: e['이름'], words: e['낱말'], not: e['빼는낱말'] ?? [], groups: new Set(e['어디에']), need: e['매체수'], story: e['사고'] === true };
   });
-  return { feeds, targets, events, strip: j['빼기'] ?? [], skip: j['건너뛰기'] ?? [] };
+  for (const k of ['코인매체에서만', '코인소식']) for (const g of j[k] ?? []) need(g in j['대상'], `"${k}"의 "${g}"라는 대상 묶음이 없어요`);
+  return { feeds, targets, events, coinOnly: new Set(j['코인매체에서만'] ?? []), coinGroups: new Set(j['코인소식'] ?? []), strip: j['빼기'] ?? [], skip: j['건너뛰기'] ?? [] };
 }
