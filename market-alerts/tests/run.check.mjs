@@ -170,11 +170,11 @@ test('긴 묶음의 뒷부분만 실패하면 뒷부분만 다시 보낸다', as
   for (let i = 0; i < 40; i++) assert.equal(all.split(`<b>${i} `).length - 1, 1, `${i}번`);
 });
 
-test('소리: 기본은 소리 없이, 켜면 밤에만 소리 없이', async () => {
+test('소리: 끄면 늘 소리 없이, 켜면 밤에만 소리 없이', async () => {
   const one = [{ key: 'a', src: 'news', icon: '•', title: 't', lines: [], source: 's' }];
   const at = async (c, t) => { let m; await deliver({ now: T(t), cfg: c, st: freshState(0), items: one, send: async (x) => { m = x; } }); return m.silent; };
-  assert.equal(cfg.sound, false);
-  assert.equal(await at(cfg, '2026-12-23T03:00:00Z'), true); // 한국 낮 12시
+  assert.equal(cfg.sound, true); // 실제 설정(2026-12-23 소유자 요청)
+  assert.equal(await at({ ...cfg, sound: false }, '2026-12-23T03:00:00Z'), true); // 한국 낮 12시
   assert.equal(await at({ ...cfg, sound: true }, '2026-12-23T03:00:00Z'), false);
   assert.equal(await at({ ...cfg, sound: true }, '2026-12-22T18:00:00Z'), true); // 한국 새벽 3시
 });

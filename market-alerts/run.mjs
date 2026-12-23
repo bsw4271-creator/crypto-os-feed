@@ -96,7 +96,7 @@ export async function deliver({ now, cfg, st, items, send, log = () => {} }) {
   const all = [...st.pending.filter((x) => now - x.queuedAt <= 6 * HOUR), ...items];
   st.pending = [];
   if (!all.length) return true;
-  // 같은 방의 매매 신호가 묻히지 않게, 속보는 따로 켜기 전에는 소리 없이 보낸다
+  // 같은 방의 매매 신호가 묻히지 않게, `소리나게`가 꺼져 있거나 소리 없는 시간이면 소리 없이 보낸다
   const silent = !cfg.sound || (cfg.quiet !== null && within(kst(now), cfg.quiet[0], cfg.quiet[1]));
   // 한 번에 하나의 글로 묶되, 길면 나눠 보낸다. 앞부분만 나갔으면 뒷부분만 다시 보낸다.
   const groups = pack(all);
