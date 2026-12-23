@@ -98,6 +98,7 @@ test('save writes once per closed bar and logs one line per bar', () => {
   assert.equal(save(dir, buildSignal({ bars: next, fundingRows: null, nowMs: now + BAR_MS })).written, true);
   const lines = rf(join(dir, 'btc_trend_log.jsonl'), 'utf8').trim().split('\n');
   assert.equal(lines.length, 2);
+  assert.deepEqual(lines.map((l) => JSON.parse(l).computed_at), [now, now + BAR_MS].map((t) => new Date(t).toISOString()));
   assert.ok(existsSync(join(dir, 'btc_trend.json')));
 });
 
