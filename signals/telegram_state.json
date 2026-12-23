@@ -1,0 +1,27 @@
+{
+  "schema": "telegram_state/1",
+  "note": "소유자에게 마지막으로 알린 상태(중복 알림 방지용). 신호가 아니며 그록봇은 읽지 않음.",
+  "told": {
+    "signals": {
+      "HYPE": {
+        "state": "정상",
+        "change_at": "2026-12-17T04:00:00.000Z",
+        "problem": ""
+      },
+      "BTC": {
+        "state": "방어",
+        "change_at": "2026-10-24T16:00:00.000Z",
+        "problem": ""
+      },
+      "ETH": {
+        "state": "방어",
+        "change_at": "2026-11-09T00:00:00.000Z",
+        "problem": ""
+      }
+    },
+    "grok": ""
+  },
+  "last_sent_at": "2026-12-23T01:38:19.794Z",
+  "failed_since": null,
+  "last_error": null
+}
