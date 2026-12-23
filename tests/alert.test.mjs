@@ -40,14 +40,13 @@ test('HYPE flip names the action, the limit and the next bar close; it is told o
   assert.match(back.text, /21:00 전까지/);
 });
 
-test('BTC is labelled paper through 2027-01-10 KST, ETH is a shadow signal', () => {
+test('BTC is labelled paper with no end date, ETH is a shadow signal', () => {
   const f = { signals: { BTC: sig('정상', { at: '2026-12-28T04:00:00.000Z' }), ETH: sig('정상', { at: '2026-12-28T04:00:00.000Z' }) } };
   const a = alertStep(start(), files(f), T0);
   assert.match(a.text, /\[BTC 추세\] 방어 → 정상[\s\S]*목표: 선물 롱 1배 · 현물 보유\n모의 단계라 실제 주문은 없습니다/);
   assert.match(a.text, /\[ETH 그림자\] 방어 → 정상[\s\S]*주문은 없습니다/);
   const at = (t) => alertStep(start(), files({ signals: { BTC: sig('정상', { at: iso(t - H), closed: t - H }), ETH: sig('방어', { closed: t - H }), HYPE: sig('정상', { closed: t - H }) }, watch: watch({ checked_at: iso(t) }) }), t).text;
-  assert.match(at(Date.parse('2027-01-10T14:59:00Z')), /모의 단계/); // 23:59 KST on the 10th
-  assert.doesNotMatch(at(Date.parse('2027-01-10T15:01:00Z')), /모의 단계/); // 00:01 KST on the 11th
+  assert.match(at(Date.parse('2027-01-10T15:01:00Z')), /모의 단계라 실제 주문은 없습니다/); // past the 4 weeks: paper goes on until the owner ends it
 });
 
 test('changed and came back between two messages; a corrected old bar', () => {
