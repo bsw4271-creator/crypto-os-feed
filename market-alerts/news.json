@@ -13,10 +13,14 @@
     {"이름": "뉴시스", "주소": "https://www.newsis.com/RSS/international.xml"},
     {"이름": "세계일보", "주소": "https://www.segye.com/Articles/RSSList/segye_economy.xml"},
     {"이름": "동아일보", "주소": "https://rss.donga.com/economy.xml"},
-    {"이름": "블록미디어", "주소": "https://www.blockmedia.co.kr/feed"},
+    {"이름": "코인니스", "주소": "https://t.me/s/coinnesskr", "코인": true, "간격": 5},
+    {"이름": "코인텔레그래프", "주소": "https://cointelegraph.com/rss", "코인": true, "간격": 5},
+    {"이름": "더블록", "주소": "https://www.theblock.co/rss.xml", "코인": true, "간격": 5},
+    {"이름": "디크립트", "주소": "https://decrypt.co/feed", "코인": true, "간격": 5},
+    {"이름": "블록미디어", "주소": "https://www.blockmedia.co.kr/feed", "코인": true, "간격": 5},
     {"이름": "MarketWatch", "주소": "https://feeds.marketwatch.com/marketwatch/topstories"},
     {"이름": "Seeking Alpha", "주소": "https://seekingalpha.com/market_currents.xml"},
-    {"이름": "CoinDesk", "주소": "https://www.coindesk.com/arc/outboundfeeds/rss/"}
+    {"이름": "CoinDesk", "주소": "https://www.coindesk.com/arc/outboundfeeds/rss/", "코인": true, "간격": 5}
   ],
   "대상": {
     "기업": {
@@ -38,8 +42,7 @@
       "오픈AI": ["오픈AI", "OpenAI"],
       "앤트로픽": ["앤트로픽", "앤스로픽", "Anthropic"],
       "스페이스X": ["스페이스X", "SpaceX"],
-      "스트래티지": ["스트래티지", "마이크로스트래티지", "MicroStrategy"],
-      "서클": ["서클 인터넷", "써클", "Circle Internet"]
+      "스트래티지": ["스트래티지", "마이크로스트래티지", "MicroStrategy"]
     },
     "거래소": {
       "업비트": ["업비트", "두나무", "Upbit"],
@@ -54,9 +57,25 @@
       "이더리움": ["이더리움", "Ethereum"],
       "솔라나": ["솔라나", "Solana"],
       "XRP": ["리플", "XRP"],
-      "하이퍼리퀴드": ["하이퍼리퀴드", "Hyperliquid"],
+      "지캐시": ["지캐시", "Zcash"],
       "테더": ["테더", "USDT", "Tether"],
       "USDC": ["USDC"]
+    },
+    "코인관심": {
+      "Variational": ["Variational", "베리에이셔널", "배리에이셔널"]
+    },
+    "코인관심_선별": {
+      "하이퍼리퀴드": ["하이퍼리퀴드", "Hyperliquid"],
+      "서클": ["서클", "써클", "Circle"]
+    },
+    "코인보유사": {
+      "스트래티지(보유사)": ["스트래티지", "MicroStrategy", "Strategy sells", "Strategy sold", "Strategy to sell"],
+      "비트마인": ["비트마인", "Bitmine"],
+      "메타플래닛": ["메타플래닛", "Metaplanet"],
+      "코인 보유 상장사": ["비트플래닛", "Bitplanet", "트레저리", "treasury firm", "treasury company", "보유 상장사"]
+    },
+    "코인업계": {
+      "코인 업계": ["*"]
     },
     "중앙은행": {
       "한국은행": ["한국은행", "금통위"],
@@ -73,7 +92,14 @@
       "미 국채": ["미 국채", "미국채", "미국 국채", "Treasury yields"]
     }
   },
+  "코인매체에서만": ["코인관심", "코인관심_선별", "코인보유사", "코인업계"],
+  "코인소식": ["거래소", "코인", "코인관심", "코인관심_선별", "코인보유사", "코인업계"],
   "사건": [
+    {"이름": "코인 사고", "사고": true, "낱말": ["해킹", "탈취", "보안 사고", "익스플로잇", "출금 중단", "출금 정지", "디페깅", "hack", "hacked", "exploit", "exploited", "drained", "stolen", "theft", "security incident", "security breach", "halts withdrawals", "pauses withdrawals", "suspends withdrawals", "wallet incident", "depeg", "depegs"], "빼는낱말": ["해소", "재개", "아니다", "아냐", "없어", "없다", "없음", "부인", "주의", "투표", "반환", "환수", "회수", "동결", "리서치", "아이폰", "은행", "피싱", "reopens", "resumes", "denies", "no evidence", "weeks after", "months after", "recovers", "recovered", "bank", "research", "해제", "보상", "검거", "체포", "송환", "기소", "재판", "선고", "징역", "보고서", "통계", "올해", "지난해", "작년", "예방", "대비", "강화", "양자", "전망", "가능성", "우려", "회고", "인터뷰", "sentenced", "charged", "pleads", "report", "in 2026", "in 2025", "lessons", "quantum", "arrested", "seizes", "how to"], "어디에": ["코인업계"], "매체수": 1},
+    {"이름": "관심 소식", "낱말": ["*"], "빼는낱말": [], "어디에": ["코인관심"], "매체수": 1},
+    {"이름": "주요 소식", "낱말": ["투자 유치", "인수", "계약", "파트너십", "제휴", "소송", "제재", "규제 당국", "승인", "에어드랍", "하드포크", "invests", "commits", "backs", "acquires", "partnership", "lawsuit", "sues", "approval", "approves", "airdrop"], "빼는낱말": ["고래", "청산", "전망", "분석", "롱", "숏", "외신", "인터뷰", "whale", "price"], "어디에": ["코인관심_선별"], "매체수": 1},
+    {"이름": "보유분 매도", "낱말": ["매도", "매각", "처분", "sell", "sells", "sold", "selling"], "빼는낱말": ["할 수도", "해야", "솔 스트래티지", "SOL Strategies", "가능성", "전망", "주식", "지분", "공매도", "매수", "순매도", "shares", "stock", "could", "may", "might", "won't", "never"], "어디에": ["코인보유사"], "매체수": 1},
+    {"이름": "가격 급변", "낱말": ["급등", "급락", "폭락", "폭등", "surge", "surges", "jump", "jumps", "soars", "plunge", "plunges", "tumbles", "crashes"], "빼는낱말": ["전망", "가능성"], "어디에": ["코인"], "매체수": 3},
     {"이름": "신용등급", "낱말": ["신용 등급", "등급 하향", "등급 강등", "credit rating"], "어디에": ["기업", "거래소", "시장"], "매체수": 2},
     {"이름": "파산·부도", "낱말": ["파산", "회생 절차", "법정관리", "디폴트", "채무불이행", "부도", "bankruptcy"], "어디에": ["기업", "거래소", "코인"], "매체수": 2},
     {"이름": "해킹", "낱말": ["해킹", "탈취", "출금 중단", "출금 정지", "hack", "hacked", "exploit"], "어디에": ["기업", "거래소", "코인"], "매체수": 2},
@@ -89,6 +115,6 @@
     {"이름": "ETF 승인", "낱말": ["ETF 승인", "ETF 반려", "ETF approval"], "어디에": ["코인"], "매체수": 2},
     {"이름": "급변", "낱말": ["급락", "폭락", "급등", "폭등"], "어디에": ["시장"], "매체수": 3}
   ],
-  "빼기": ["인수위", "인수인계", "애플리케이션", "파인애플", "메타버스", "메타플래닛", "메타인지", "관세청", "관세사", "인텔리", "현대차증권", "트리플", "리플레이션", "자기소개", "기소유예", "구속력", "부도덕", "부도심", "아마존 우림"],
-  "건너뛰기": ["[칼럼]", "[사설]", "[기고]", "[인터뷰]", "[광고]", "[부고]", "[인사]", "[게시판]", "[포토]"]
+  "빼기": ["인수위", "인수인계", "애플리케이션", "파인애플", "메타버스", "메타플래닛", "메타인지", "관세청", "관세사", "인텔리", "입출금 중단", "입출금 정지", "현대차증권", "트리플", "리플레이션", "자기소개", "기소유예", "구속력", "부도덕", "부도심", "아마존 우림"],
+  "건너뛰기": ["[칼럼]", "[사설]", "[기고]", "[인터뷰]", "[광고]", "[부고]", "[인사]", "[게시판]", "[포토]", ", and more"]
 }

@@ -58,6 +58,10 @@ export const rss = (title, items) =>
     .map((x) => `<item><title><![CDATA[${x.title}]]></title><link>${x.url}</link><pubDate>${new Date(x.at).toUTCString()}</pubDate></item>`)
     .join('')}</channel></rss>`;
 
+/** 텔레그램 공개 채널 미리보기 모양. posts는 [번호, 시각, 글 HTML] */
+export const channel = (name, posts) =>
+  `<main>${(posts.length ? posts : [[1, 0, '옛 글']]).map(([n, at, html]) => `<div class="tgme_widget_message_wrap"><div class="tgme_widget_message" data-post="${name}/${n}"><div class="tgme_widget_message_text js-message_text" dir="auto">${html}</div><a><time datetime="${new Date(at).toISOString().replace('.000Z', '+00:00')}" class="time">x</time></a></div></div>`).join('')}</main>`;
+
 /** 주소 → 응답 본문을 돌려주는 가짜 통신. 표에 없는 주소는 404 */
 export function fakeFetch(routes, calls = []) {
   return async (url, init = {}) => {

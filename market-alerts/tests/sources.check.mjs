@@ -12,7 +12,9 @@ import * as listings from '../sources/listings.mjs';
 import * as macro from '../sources/macro.mjs';
 import * as news from '../sources/news.mjs';
 import * as prices from '../sources/prices.mjs';
-import { NVIDIA_HEADLINES, TWENTY, auction, bill, fakeFetch, noSleep, rss } from './helpers.mjs';
+import * as stables from '../sources/stables.mjs';
+import * as whales from '../sources/whales.mjs';
+import { NVIDIA_HEADLINES, TWENTY, auction, bill, channel, fakeFetch, noSleep, rss } from './helpers.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const cfg = { ...parseConfig(readFileSync(new URL('config.json', ROOT), 'utf8')), news: parseNews(readFileSync(new URL('news.json', ROOT), 'utf8')) };
@@ -306,13 +308,13 @@ test('바이낸스 상장 제목의 군더더기를 뗀다', () => {
 
 test('코인베이스: 새 코인의 달러 시장만, 한 곳이 막혀도 나머지는 본다', async () => {
   let products = [{ base_currency: 'BTC', quote_currency: 'USD' }];
-  const http = makeHttp({ sleep: noSleep, fetchImpl: fakeFetch([[/catalogId/, { data: { catalogs: [{ articles: [] }] } }], [/bithumb/, 403], [/coinbase/, () => products]]) });
+  const http = makeHttp({ sleep: noSleep, fetchImpl: fakeFetch([[/catalogId/, { data: { catalogs: [{ articles: [] }] } }], [/bithumb/, 403], [/upbit_news/, channel('upbit_news', [])], [/coinbase/, () => products]]) });
   const sst = {};
   await listings.check({ now: T('2026-12-23T00:00:00Z'), sst, http });
   products = [...products, { base_currency: 'BTC', quote_currency: 'INR' }, { base_currency: 'NEWC', quote_currency: 'USD' }];
   const r = await listings.check({ now: T('2026-12-23T00:05:00Z'), sst, http });
   assert.deepEqual(r.items.map((x) => x.title), ['코인베이스 새 달러 시장: NEWC']);
-  assert.match(r.note, /3\/4곳 읽음/);
+  assert.match(r.note, /4\/5곳 읽음/);
 });
 
 /* ---------- 뉴스 ---------- */
@@ -364,15 +366,152 @@ test('뉴스: 2026-12-23 점심에 실제 RSS에서 걸린 제목들', () => {
 test('뉴스: 하루 상한과 바뀐 것 없음(304) 처리', async () => {
   const now = T('2026-12-22T18:30:00Z');
   const body = (o) => rss(o, [{ title: 'S&P, 엔비디아 신용등급 하향', url: 'https://example.com/1', at: now - 10 * M }]);
-  const rules = { ...cfg.news, feeds: [{ outlet: 'A', url: 'https://a.example/rss' }, { outlet: 'B', url: 'https://b.example/rss' }] };
+  const rules = { ...cfg.news, feeds: ['A', 'B'].map((o) => ({ outlet: o, url: `https://${o.toLowerCase()}.example/rss`, every: 10, coin: false })) };
   const http = { changed: async (url) => (url.includes('a.example') ? body('A') : body('B')) };
-  const sst = { ready: true };
+  const sst = { ready: true, known: rules.feeds.map((f) => f.url) };
   const r = await news.check({ now, cfg: { ...cfg, news: rules, newsMax: 1 }, sst, http });
   assert.equal(r.items.length, 1);
   assert.equal(sst.day.n, 1);
   const quiet = { changed: async () => null };
   assert.equal((await news.check({ now: now + 10 * M, cfg: { ...cfg, news: rules, newsMax: 1 }, sst, http: quiet })).items.length, 0);
   await assert.rejects(news.check({ now, cfg: { ...cfg, news: rules }, sst: {}, http: { changed: async () => { throw new Error('HTTP 403'); } } }), /하나도 못 읽음/);
+});
+
+/* ---------- 코인 소식 (제목과 글은 2026-12-22~23 실제) ---------- */
+
+const keys = (t) => news.match(t, cfg.news, true).map((x) => x.key);
+
+test('코인 뉴스: 사고, 관심 소식, 보유분 매도를 잡는다', () => {
+  assert.ok(keys('Crypto exchange Paribu halts withdrawals after hot wallet incident').includes('코인 업계|코인 사고'));
+  assert.ok(keys('Crypto exchange Paribu to cover losses after hot wallet theft').includes('코인 업계|코인 사고'));
+  assert.ok(keys('USDC issuer Circle commits $300M to Arc derivatives deal with Variational').includes('Variational|관심 소식'));
+  assert.ok(keys('Circle backs Variational with $300 million as Omni moves to Arc').includes('Variational|관심 소식'));
+  assert.ok(keys("South Korea's top Bitcoin treasury firm plans to sell all its Bitcoin").includes('코인 보유 상장사|보유분 매도'));
+  assert.ok(keys('메타플래닛, 보유 비트코인 일부 매도').includes('메타플래닛|보유분 매도'));
+  assert.ok(!keys('메타플래닛, 보유 비트코인 일부 매도').some((k) => k.startsWith('메타|')));
+});
+
+test('코인 뉴스: 시황, 의견, 사건 뒷이야기는 걸리지 않는다', () => {
+  for (const t of [
+    'Zcash, bitcoin jump after Anthropic publishes cryptography research, Circle bets $300 million on Variational, and more',
+    'How to survive a merry little crypto interrogation this Christmas', 'French working group wants Paris to become a tokenized stock hub by 2030',
+    'Bitcoin pares gains after rallying to $49K on Anthropic quantum review', 'China takes another swing at Bitcoin mining, this time targets rig production',
+    'Governments take services offline as AI hackers threaten Christmas', 'US lawmakers urge crypto, banks to go post-quantum in ‘no-fail mission’',
+    'Bitcoin holds near $45K as chip stocks fall, investors await US inflation data', 'Five of the Best-Performing Crypto Stocks of 2026',
+    "Morning Minute: Tom Lee's Bitmine Hits 5% of Ethereum—Now What?", 'DOJ Seizes 48 Domains Behind PO Wealth Sharing Crypto Ponzi Scheme',
+    '日 리믹스포인트, 8.09 BTC 추가 매수', '익명 ZEC 고래, 최근 24시간 $545만 ZEC 매집 정황', '美, 미얀마 암호화폐 사기단지 운영 책임자 일본서 송환',
+    '외신 "솔라나, 서클 USDC 크로스체인 결제 인프라서 속도 우위"', '업비트·빗썸 0G 거래 유의 종목 지정 기간 연장',
+    'USDS 58% 급락...유의 지정 해제 후 디페깅 해소', '스트라이브 CEO "내년 말 BTC $3.5만이면 일부 매도해야 할 수도"', '빗썸, 지케이싱크(ZK) 입출금 중단',
+  ]) assert.deepEqual(keys(t), [], t);
+  // 코인 매체에서만 보는 묶음은 일반 매체 제목에 쓰지 않는다
+  assert.deepEqual(news.match('한화 서클 활동 인수 계약', cfg.news), []);
+});
+
+test('코인 사고: 한 곳만 보도해도 알리고, 같은 사고는 다시 알리지 않으며, 다른 사고는 알린다', () => {
+  const now = T('2026-12-22T23:05:00Z');
+  const make = (o, t, m = 0, more = {}) => ({ id: o + t, o, t, u: 'https://example.com/', at: now + m * M, p: keys(t), ...more });
+  const told = {}; const stories = [];
+  const a = make('코인텔레그래프', 'Crypto exchange Paribu halts withdrawals after hot wallet incident');
+  const run = (cand, m, room = 5) => news.pick({ now: now + m * M, cand, told, stories, rules: cfg.news, room });
+  const r = run([a], 0, 0); // 하루 상한이 차도 사고는 보낸다
+  assert.equal(r.length, 1);
+  assert.equal(r[0].tag, '코인');
+  assert.deepEqual(r[0].lines, ['코인 사고 · 한 곳 보도(아직 확인 전일 수 있음)']);
+  const b = make('더블록', 'Turkish exchange Paribu hacked, hot wallet drained', 20);
+  assert.equal(run([a, b], 25).length, 0);
+  assert.equal(run([b], 300).length, 0); // 처음 기사가 목록에서 사라진 뒤에도
+  assert.equal(run([make('코인니스', '튀르키예 거래소 파리부, 핫월렛 보안 사고로 입출금 중단', 480)], 485).length, 0); // 한글 제목이어도 같은 사고
+  const c = make('코인니스', '갈라게임즈 브릿지 해킹으로 35억 GALA 무단 발행...총 $580만 피해', 30);
+  assert.equal(run([a, b, c], 35).length, 1);
+  const plainTitle = make('코인니스', '가상자산 거래소 해킹 발생', 40);
+  assert.equal(run([plainTitle], 41).length, 1);
+  assert.equal(run([plainTitle], 46).length, 0); // 이름 없는 제목도 되풀이하지 않음
+  assert.equal(run([make('더블록', 'Zeta bridge exploited for $3 million', 50, { old: true })], 55).length, 0); // 새 매체의 지난 기사
+});
+
+test('코인 가격 급변: 매체 3곳이 같은 코인을 쓸 때만', () => {
+  const now = T('2026-12-23T11:00:00Z');
+  const c = [['더블록', 'Zcash surges 25%, bitcoin edges higher after Anthropic publishes post-quantum research notes'], ['디크립트', 'Zcash, Bitcoin Surge As Anthropic Highlights Post-Quantum Cryptography Efforts'], ['코인니스', '지캐시 25% 급등…앤트로픽 양자내성 연구 공개']]
+    .map(([o, t], i) => ({ id: String(i), o, t, u: 'https://example.com/', at: now - i * M, p: keys(t) }));
+  const run = (cand) => news.pick({ now, cand, told: {}, rules: cfg.news, room: 5 });
+  assert.equal(run(c.slice(0, 2)).length, 0);
+  assert.equal(run(c)[0].title, '지캐시 25% 급등…앤트로픽 양자내성 연구 공개');
+});
+
+test('새 매체를 더해도 지난 기사를 쏟아내지 않고, 채널 글도 읽는다', async () => {
+  const now = T('2026-12-23T11:00:00Z');
+  const url = 'https://t.me/s/coinnesskr';
+  const rules = { ...cfg.news, feeds: [{ outlet: '코인니스', url, every: 5, coin: true }] };
+  let posts = [[1, now - 20 * M, '[심비오시스 해킹 발생]<br/>본문']];
+  const http = { changed: async () => channel('coinnesskr', posts) };
+  const sst = { ready: true, memo: { 'https://old.example/rss': {} } };
+  const c = { ...cfg, news: rules };
+  assert.equal((await news.check({ now, cfg: c, sst, http })).items.length, 0);
+  posts = [...posts, [2, now + 3 * M, '[파리부 거래소 해킹…출금 중단]<br/>본문 &quot;인용&quot;']];
+  const r = await news.check({ now: now + 5 * M, cfg: c, sst, http });
+  assert.deepEqual(r.items.map((x) => [x.title, x.url, x.tag]), [['파리부 거래소 해킹…출금 중단', 'https://t.me/coinnesskr/2', '코인']]);
+  assert.equal((await news.check({ now: now + 10 * M, cfg: c, sst, http })).items.length, 0);
+});
+
+test('업비트 공지: 실제 글 20개에서 신규 상장 한 건만 남는다', () => {
+  const t = ["[안내] 업비트 '포켓' 기능 업데이트 안내", '[입출금] NEO N3 네트워크 계열 디지털 자산 입출금 일시 중단 안내 (12/24 18:00 ~)', '[입출금] 이더리움(ETH) 입출금 지원 네트워크 추가 안내 (Arbitrum One, Base 네트워크)', '[입출금] 만트라(MANTRA) 출금 일시 중단 안내 (12/24 09:00 ~)', '[이벤트] [RLUSD FLOW] 거래 미션부터 TOP 트레이딩까지!', '[거래] 디아(DIA), 젠레이어(GEN), 네오소울(DNA) 신규 거래지원 안내', '[디지털 자산] 유통량 계획표 변경 안내 : 왁스(WAXP)', '[거래] 제로지(0G) 거래 유의 종목 지정 기간 연장 안내', '[거래] 디아(DIA), 젠레이어(GEN), 네오소울(DNA) 신규 거래지원 안내 (GEN 거래지원 개시 시점 변경 안내)', '[거래] 스카이프로토콜(SKY), 유에스디에스(USDS) 거래 유의 종목 지정 해제 안내'];
+  assert.deepEqual(t.map(listings.upbitTitle).filter(Boolean).map((x) => x.title), ['업비트 신규 상장: 디아(DIA), 젠레이어(GEN), 네오소울(DNA)']);
+  assert.equal(listings.upbitTitle('[거래] 제로지(0G) 거래 유의 종목 지정 안내').title, '업비트 거래유의 지정: 제로지(0G)');
+  assert.equal(listings.upbitTitle('[거래] 스타크넷(STRK) KRW 마켓 디지털 자산 추가').title, '업비트 원화마켓 추가: 스타크넷(STRK)');
+  assert.equal(listings.upbitTitle('[거래] 제로지(0G) 거래지원 종료 안내').title, '업비트 거래지원 종료: 제로지(0G)');
+});
+
+test('고래 입금: 들어오는 것만, 연달아 오면 묶고, 두 배가 넘으면 다시 알린다', async () => {
+  const at = (h, m) => T(`2026-12-18T${h}:${m}:00Z`);
+  const all = [
+    [6528, at('01', '40'), '✅ 이상 고래현상 감지<br/>7,995.99 #BTC (4,919억원)<br/>1시간 동안 모든 거래소 밖으로 출금'],
+    [6529, at('14', '06'), '🚨 거래소 고래 입금 감지<br/>1,008.19 #BTC (606억원)<br/>#CoinbaseAdvanced 로 입금'],
+    [6530, at('16', '05'), '🚨 거래소 고래 입금 감지<br/>1,147.40 #BTC (705억원)<br/>#CoinbaseAdvanced 로 입금'],
+    [6532, at('16', '46'), '🚨 이상 고래현상 감지<br/>5,418.84 #BTC (3,351억원)<br/>1시간 동안 여러 현물 거래소로 입금'],
+    [6533, at('16', '50'), '🐋 BTC 거래소 고래 비율 급등<br/>거래소 고래 비율 0.96424131 (0.95 위로 진입)<br/>상위 10개 입금 거래가 거래소 총 입금에서 차지하는 비중'],
+  ];
+  let n = 1;
+  const http = { text: async () => channel('cq_alert_kr', all.slice(0, n)) };
+  const W = { ...cfg, whaleMin: 1000 };
+  const sst = {};
+  assert.equal((await whales.check({ now: at('02', '00'), cfg: W, sst, http })).items.length, 0);
+  const got = [];
+  for (const [k, now] of [[2, at('14', '10')], [3, at('16', '10')], [4, at('16', '48')], [5, at('16', '55')]]) { n = k; got.push(...(await whales.check({ now, cfg: W, sst, http })).items.map((x) => x.title)); }
+  assert.deepEqual(got, ['비트코인 1,008개 거래소 입금 (606억원)', '비트코인 5,419개 거래소 입금 (3,351억원)']);
+});
+
+test('스테이블코인: 평소 값은 조용하고, 두 곳이 두 번 연속 벗어날 때만, 돌아오면 한 번', async () => {
+  let k = 0.99879; let l = 0.99885; // 2026-12-23 실제 테더 값
+  const http = { json: async (u) => (u.includes('kraken') ? { result: { USDTZUSD: { c: [String(k)] }, USDCUSD: { c: ['0.9997'] } } } : { coins: { 'coingecko:tether': { price: l }, 'coingecko:usd-coin': { price: 0.9998 } } }) };
+  const sst = {}; let now = T('2026-12-23T00:00:00Z');
+  const run = async () => { now += 5 * M; return (await stables.check({ now, cfg, sst, http })).items.map((x) => x.title); };
+  assert.deepEqual(await run(), []);
+  k = 0.95; assert.deepEqual([await run(), await run()], [[], []]); // 한 곳만 튐
+  l = 0.96; assert.deepEqual([await run(), await run(), await run()], [[], ['테더(USDT) 1달러 이탈: 0.950달러'], []]);
+  k = 0.999; l = 0.999; assert.deepEqual([await run(), await run()], [['테더(USDT) 1달러 부근으로 돌아옴'], []]);
+});
+
+test('코인 사고 크기: 작은 사고는 빼고, 금액을 모르면 두 곳을 기다린다', () => {
+  assert.equal(news.dollars('갈라게임즈 브릿지 해킹으로 35억 GALA 무단 발행...총 $580만 피해'), 5.8e6);
+  assert.equal(news.dollars('BNB체인 MYTH 볼트 공격…77만 USDT 탈취'), 7.7e5);
+  assert.equal(news.dollars('Circle backs Variational with $300 million as Omni moves to Arc'), 3e8);
+  assert.equal(news.dollars('파놉틱 V2, 보안 사고 발생… 마켓 일시 중단'), null);
+  const need = (...t) => news.storyNeed(t, 5e6);
+  assert.equal(need('BNB체인 MYTH 볼트 공격…77만 USDT 탈취'), Infinity);
+  assert.equal(need('파놉틱 V2, 보안 사고 발생… 마켓 일시 중단 및 자금 회수 방안 평가'), 2);
+  assert.equal(need('튀르키예 거래소 파리부, 핫월렛 보안 사고로 입출금 중단'), 1);
+  for (const [a, b] of [['파리부', 'paribu'], ['바이낸스', 'binance'], ['업비트', 'upbit'], ['덱스파이', 'dexfi'], ['심비오시스', 'symbiosis']]) assert.ok(news.sameStory([a], [b]), `${a} ${b}`);
+  assert.ok(!news.sameStory(['파리부'], ['bybit']));
+});
+
+test('코인 사고: 해명, 뒷이야기, 의견은 걸리지 않는다 (2026-12-18~23 실제 제목)', () => {
+  for (const t of [
+    '사로스 "이상활동 의혹 해킹 아니다...컨트랙트 업그레이드 작업"', '나비 프로토콜 "수이 카이 파이낸스 해킹 피해 없어… 정상 운영"', '칠리즈 "튀르키예 거래소 해킹 의혹에도 체인 보안 이상 없어"',
+    '도지코인, 제3자 브리지 해킹 주의…공식 브리지 없어', '옵티미즘, 바이낸스 해킹 피해 4423만 OP 반환안 투표 진행', '아비트럼 보안위원회, 바이낸스 해킹 때 동결했던 $790만 ARB 바이낸스 입금',
+    '갤럭시리서치 “콜드카드 취약점 악용 $1.18억 BTC 탈취”', '보안업체, 아이폰 이용자 대상 암호화폐 지갑·SNS 계정 탈취 공격 포착', 'Brazil’s Mercado Bitcoin Reopens Crypto Withdrawals Six Weeks After Hack',
+  ]) assert.ok(!keys(t).includes('코인 업계|코인 사고'), t);
+  for (const t of ['솔 스트래티지, $403만 SOL 추가 매도', '하이퍼리퀴드, 올해 $6.44억 규모 HYPE 바이백', '피터 시프 "스트래티지, 파산 피하려면 BTC 매각 후 ETF 전환해야"'])
+    assert.ok(!keys(t).some((k) => /보유분 매도|주요 소식/.test(k)), t);
 });
 
 /* ---------- 밑바탕 ---------- */

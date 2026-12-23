@@ -6,7 +6,7 @@ import test from 'node:test';
 import { ConfigError, parseConfig, parseNews } from '../lib/config.mjs';
 import { makeHttp } from '../lib/http.mjs';
 import { deliver, freshState, healthItems, loadConfig, tick, weeklyItem } from '../run.mjs';
-import { NVIDIA_HEADLINES, TWENTY, auction, fakeFetch, noSleep, rss } from './helpers.mjs';
+import { NVIDIA_HEADLINES, TWENTY, auction, channel, fakeFetch, noSleep, rss } from './helpers.mjs';
 
 const ROOT = new URL('../', import.meta.url);
 const cfg = { ...parseConfig(readFileSync(new URL('config.json', ROOT), 'utf8')), news: parseNews(readFileSync(new URL('news.json', ROOT), 'utf8')) };
@@ -42,6 +42,9 @@ function world() {
     [/binance/, { data: { catalogs: [{ articles: [] }] } }],
     [/bithumb/, []],
     [/coinbase\.com\/products/, [{ base_currency: 'BTC', quote_currency: 'USD' }]],
+    [/kraken/, { result: { USDTZUSD: { c: ['0.9988'] }, USDCUSD: { c: ['0.9997'] } } }],
+    [/coins\.llama\.fi/, { coins: { 'coingecko:tether': { price: 0.9988 }, 'coingecko:usd-coin': { price: 0.9998 } } }],
+    [/t\.me\/s\//, (u) => channel(u.split('/').at(-1), [])],
     [/.*/, (u) => {
       const f = cfg.news.feeds.find((x) => x.url === u);
       return f ? rss(f.outlet, w.news.filter((x) => x.outlet === f.outlet)) : 404;
