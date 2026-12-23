@@ -1,0 +1,22 @@
+# market-alerts 를 고칠 때만 돈다: 시험을 돌리고, 출처가 GitHub 서버에서 열리는지 한 번씩 확인한다. 텔레그램으로는 보내지 않는다.
+name: market-alerts-check
+on:
+  workflow_dispatch: {}
+  pull_request:
+    paths: ['market-alerts/**', '.github/workflows/market-alerts*.yml']
+  push:
+    branches: [main]
+    paths: ['market-alerts/**', '.github/workflows/market-alerts*.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+      - name: 시험
+        run: node --test market-alerts/tests/*.check.mjs
+      - name: 출처가 열리는지 확인
+        run: node market-alerts/run.mjs --probe
+        continue-on-error: true
