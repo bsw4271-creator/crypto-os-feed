@@ -1,0 +1,54 @@
+# 시장 속보(국채 입찰·미국 지표·공시·가격 급변·거래소 공지·뉴스)를 소유자의 텔레그램(LP 알림 봇 방)으로 보낸다.
+# 신호 계산(signal, feed)과 완전히 따로 돈다. 주문·지갑·AI 호출이 없고, main 의 파일은 바꾸지 않는다.
+# cron-job.org 가 5분마다 깨운다. GitHub 자체 예약은 자주 빠져서 예비로만 둔다(12분 안에 정상 실행이 있었으면 쉼).
+# Cost: public repository, free GitHub Actions minutes; one run takes under a minute.
+name: market-alerts
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: '*/30 * * * *'
+permissions:
+  contents: write # market-alerts-state 브랜치에 "어디까지 알렸는지"를 저장하는 데만 쓴다
+concurrency:
+  group: market-alerts # 두 실행이 겹쳐 같은 알림을 두 번 보내지 않게
+  cancel-in-progress: false
+jobs:
+  run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 9
+    steps:
+      - uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+        with:
+          sparse-checkout: market-alerts
+
+      # 브랜치가 없는 것(첫 실행)과 통신 실패를 구분한다. 통신 실패를 첫 실행으로 착각하면 인사부터 다시 보내게 된다.
+      - name: 지난 상태 불러오기
+        run: |
+          mkdir -p "$RUNNER_TEMP/state"
+          code=0; git ls-remote --exit-code --heads origin market-alerts-state > /dev/null || code=$?
+          if [ "$code" = 0 ]; then git fetch -q --depth 1 origin market-alerts-state && git archive FETCH_HEAD | tar -x -C "$RUNNER_TEMP/state"
+          elif [ "$code" = 2 ]; then echo "첫 실행"
+          else echo "지난 상태를 읽지 못해 이번에는 쉼"; exit 1; fi
+
+      - name: 새 소식 확인하고 보내기
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          BACKUP: ${{ github.event_name == 'schedule' && '--backup' || '' }}
+        run: node market-alerts/run.mjs --state "$RUNNER_TEMP/state" $BACKUP
+
+      # 최신 상태 한 벌만 둔다(저장소가 계속 커지지 않게)
+      - name: 상태 저장
+        if: always()
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP/state" && [ -f state.json ] || exit 0
+          git init -q -b market-alerts-state
+          git config user.name "crypto-os-feed-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "속보 상태 $(TZ=Asia/Seoul date '+%F %H:%M') KST"
+          for i in 1 2 3; do git push -qf "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" market-alerts-state && exit 0; sleep 5; done
+          exit 1
