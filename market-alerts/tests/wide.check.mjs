@@ -60,19 +60,25 @@ test('해외 특징주: 중국어·일본어 테마 기사와 10% 넘게 움직�
   assert.equal(foreignTheme('港股异动 | CRO概念股涨幅居前 昭衍新药(06127)涨超7% 机构看好AI助力CXO突破人效瓶颈'), 'zh');
   assert.equal(foreignTheme('中国の「報復」警戒でレアアース関連株が急騰、日本の大手も一時12%高'), 'ja');
   assert.equal(foreignTheme('Nissan shares jump 14% on report of engine tie-up talks with Toyota'), 'en');
-  for (const t of ['港股异动 | 先健科技(01302)涨近4% 自研Ankura Chimney主动脉覆膜支架系统获欧盟CE MDR认证', '日経平均は782円高、寄り後は上げ幅拡大', 'Nokia shares climb 3.1%', 'Beam Therapeutics surged 63% after InvestingPro’s undervalued call', '코스피 급등']) assert.equal(foreignTheme(t), null, t);
+  for (const t of ['港股异动 | 先健科技(01302)涨近4% 自研Ankura Chimney主动脉覆膜支架系统获欧盟CE MDR认证', '亞股收市 | 中美貿易協議延長 科技股走高 日經指數收漲', '日経平均は782円高、寄り後は上げ幅拡大', 'Nokia shares climb 3.1%', 'Beam Therapeutics surged 63% after InvestingPro’s undervalued call', '코스피 급등']) assert.equal(foreignTheme(t), null, t);
   const told = []; const now = T('2026-12-24T02:55:00Z');
   const two = ['港股异动 | CRO概念股涨幅居前 昭衍新药(06127)涨超7%', '港股異動 | CRO概念股漲幅居前 昭衍新藥(06127)漲超7%'].map((title) => ({ o: 'x', title, url: null, at: now }));
   assert.equal(foreignItems({ now, titles: two, told, room: 9 }).length, 1);
 });
 
-test('번역: 외국어 제목만 옮기고, 실패하면 원문 그대로 보낸다', async () => {
-  const items = [{ title: 'Nissan shares jump 14%', lines: [], tr: true }, { title: '한글 제목', lines: [], tr: true }, { title: 'BTC', lines: [] }];
-  const r = await translateItems(items, { json: async (u) => (assert.match(u, /langpair=en\|ko/), { responseStatus: 200, responseData: { translatedText: '닛산 주가 14% 급등' } }) });
-  assert.deepEqual(r.map((x) => x.title), ['닛산 주가 14% 급등', '한글 제목', 'BTC']);
-  assert.match(r[0].lines[0], /Nissan shares/);
-  const bad = await translateItems(items, { json: async () => { throw new Error('막힘'); } });
-  assert.equal(bad[0].title, 'Nissan shares jump 14%');
+test('번역: 외국어 제목만 옮기고, 거절되면 다음 실행까지 두었다가 세 번째에는 원문으로 보낸다', async () => {
+  const items = [{ title: 'Nissan shares jump 13% ...', lines: [], tr: true }, { title: '한글 제목', lines: [], tr: true }, { title: 'BTC', lines: [] }];
+  const good = { json: async (u) => (assert.match(u, /13%25&langpair=en\|ko/), { responseStatus: 200, responseData: { translatedText: '닛산 주가 13% 급등' } }) };
+  const full = { json: async () => ({ responseStatus: 429, responseData: { translatedText: 'MYMEMORY WARNING: YOU USED ALL AVAILABLE FREE TRANSLATIONS FOR TODAY.' } }) };
+  const a = await translateItems(items, good);
+  assert.deepEqual(a.ready.map((x) => x.title), ['닛산 주가 13% 급등', '한글 제목', 'BTC']);
+  assert.deepEqual(a.wait, []);
+  const b = await translateItems(items, full);
+  assert.deepEqual([b.ready.length, b.wait.length], [2, 1]);
+  assert.equal((await translateItems(b.wait, good)).ready[0].title, '닛산 주가 13% 급등');
+  const c = await translateItems(b.wait, full);
+  const d = await translateItems(c.wait, { json: async () => { throw new Error('막힘'); } });
+  assert.deepEqual([d.wait.length, d.ready[0].title], [0, 'Nissan shares jump 13% ...']);
 });
 
 test('채널 글 하나에 제목이 여러 개면 나눈다', () => {

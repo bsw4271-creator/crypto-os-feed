@@ -1,21 +1,35 @@
-// 외국어 제목을 우리말로. MyMemory 무료 번역(키 없음, 하루 5천 자)에 공개된 기사 제목만 보낸다.
-// 번역이 안 되면 원문 그대로 보낸다. 번역 때문에 속보가 늦거나 사라지지 않게 한다.
+// 외국어 제목을 우리말로. MyMemory 무료 번역(키 없음)에 공개된 기사 제목만 보낸다.
+// 무료 한도는 접속 주소별로 세는데 GitHub 서버 주소는 여럿이 나눠 써서, 남이 다 써 버린 주소에 걸리면 거절된다
+// (2026-12-24에 네 번 가운데 한 번). 그때는 보내지 않고 두었다가 5분 뒤 다음 실행에서 다시 옮긴다.
+// 세 번 모두 안 되면 소식이 사라지지 않게 원문으로 보낸다.
 import { plain } from './xml.mjs';
 
+const TRIES = 3;
 export const langOf = (t) => (/[가-힣]/.test(t) ? 'ko' : /[\u3040-\u30ff]/.test(t) ? 'ja' : /[\u4e00-\u9fff]/.test(t) ? 'zh-CN' : 'en');
 
+async function toKorean(title, http) {
+  const q = title.replace(/\s*(?:\.{3}|…)\s*$/, '').slice(0, 400);
+  const j = await http.json(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${langOf(q)}|ko`, { timeout: 8000, tries: 1 });
+  const ko = plain(j?.responseData?.translatedText);
+  if (Number(j?.responseStatus) !== 200 || !/[가-힣]/.test(ko)) throw new Error('번역 거절');
+  return ko;
+}
+
+/** items → { ready: 지금 보낼 것, wait: 다음 실행에서 다시 옮길 것 } */
 export async function translateItems(items, http) {
-  return Promise.all(
+  const ready = [];
+  const wait = [];
+  const done = await Promise.all(
     items.map(async (x) => {
       if (!x.tr || langOf(x.title) === 'ko') return x;
       try {
-        const j = await http.json(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(x.title.slice(0, 400))}&langpair=${langOf(x.title)}|ko`, { timeout: 8000, tries: 1 });
-        const ko = plain(j?.responseData?.translatedText);
-        if (Number(j?.responseStatus) !== 200 || !/[가-힣]/.test(ko)) return x;
-        return { ...x, title: ko, lines: [...x.lines, `원문(자동 번역): ${x.title.slice(0, 120)}`] };
+        return { ...x, title: await toKorean(x.title, http), lines: [...x.lines, '자동 번역 (원문은 링크)'], tr: false };
       } catch {
-        return x;
+        const n = (x.trTries ?? 0) + 1;
+        return n < TRIES ? { ...x, trTries: n, hold: true } : { ...x, lines: [...x.lines, '번역이 되지 않아 원문으로 보냅니다'], tr: false };
       }
     }),
   );
+  for (const { hold, ...x } of done) (hold ? wait : ready).push(x);
+  return { ready, wait };
 }
