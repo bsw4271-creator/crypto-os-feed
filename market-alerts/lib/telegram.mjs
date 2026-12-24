@@ -14,7 +14,7 @@ export function render(item) {
 }
 
 // 매매 신호, LP 알림, 브리핑과 한 방을 쓰므로 꼬리표를 단다. 텔레그램에서 누르면 그 종류만 모아 볼 수 있다.
-export const TAGS = { auctions: '국채입찰', macro: '미국지표', prices: '급변', news: '뉴스', dart: '한국공시', listings: '거래소공지', whales: '고래', stables: '스테이블코인' };
+export const TAGS = { auctions: '국채입찰', macro: '미국지표', prices: '급변', news: '뉴스', dart: '한국공시', listings: '거래소공지', whales: '고래', stables: '스테이블코인', filings: '한국공시', overseas: '급등주' };
 
 /** 한 묶음 → 메시지 하나 */
 export function compose(group) {

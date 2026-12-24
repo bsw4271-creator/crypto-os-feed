@@ -4,7 +4,8 @@
 import { createHash } from 'node:crypto';
 import { HOUR, MIN, kst } from '../lib/time.mjs';
 import { parseFeed } from '../lib/xml.mjs';
-import { isChannel, parseChannel, unbracket } from '../lib/channel.mjs';
+import { isChannel, parseChannel, splitPosts, unbracket } from '../lib/channel.mjs';
+import { buzzItems, foreignItems, themeItems, wordsOf } from '../lib/themes.mjs';
 
 export const id = 'news';
 export const label = '뉴스';
@@ -152,12 +153,37 @@ export function pick({ now, cand, told, rules, room, coinRoom = room, stories = 
       url: h.u,
       source: h.o,
       at: h.at,
+      tr: true,
       ...(coin ? { tag: '코인' } : {}),
       coin: coin && !urgent,
       general: !coin,
     });
   }
   return items;
+}
+
+/** 낱말 목록 없이 찾는 것들: 테마·급등주, 해외 특징주, 여러 매체가 함께 쓰는 일 */
+function extras({ now, cfg, sst, first, sent }) {
+  sst.all = sst.all.filter((x) => now - x.at <= KEEP);
+  sst.themeTold = (sst.themeTold ?? []).filter((x) => now - x.t < 72 * HOUR);
+  sst.buzz = (sst.buzz ?? []).filter((x) => now - x.t < 24 * HOUR);
+  const start = !sst.wide; // 이 기능을 처음 켠 실행에서는 지난 제목을 기준선으로만 삼는다
+  sst.wide = true;
+  const fresh = sst.all.filter((x) => x.isNew);
+  const out = [];
+  const take = (name, items) => {
+    if (first || start) return;
+    sst.day[name] = (sst.day[name] ?? 0) + items.length;
+    out.push(...items);
+  };
+  const room = (name, max) => Math.max(0, max - (sst.day[name] ?? 0));
+  for (const x of sent) sst.buzz.push({ t: now, w: wordsOf(x.title) });
+  const usable = fresh.filter((x) => !x.old || start);
+  take('theme', themeItems({ now, titles: usable.filter((x) => x.use !== '해외'), told: sst.themeTold, room: room('theme', cfg.themeMax) }));
+  take('foreign', foreignItems({ now, titles: usable.filter((x) => x.use !== '테마'), told: sst.themeTold, room: room('foreign', cfg.foreignMax) }));
+  take('buzz', buzzItems({ now, titles: sst.all.filter((x) => x.use === '뉴스').map((x) => (start ? { ...x, old: false } : x)), stories: sst.buzz, room: room('buzz', cfg.buzzMax) }));
+  for (const x of sst.all) delete x.isNew;
+  return out;
 }
 
 export const due = ({ now, sst }) => now - (sst.at ?? 0) >= 5 * MIN - 20_000;
@@ -179,11 +205,11 @@ export async function check({ now, cfg, sst, http }) {
       sst.feedAt[f.url] = now;
       try {
         const body = await http.changed(f.url, (sst.memo[f.url] ??= {}), { timeout: 12_000, tries: 1 });
-        const list = body === null ? [] : isChannel(f.url) ? parseChannel(body).map((x) => ({ ...x, title: unbracket(x.title) })) : parseFeed(body).items;
+        const list = body === null ? [] : isChannel(f.url) ? splitPosts(parseChannel(body)).map((x) => ({ ...x, title: unbracket(x.title) })) : parseFeed(body, { utc: f.utc }).items;
         read++;
         const old = !sst.known.includes(f.url);
         if (old) sst.known.push(f.url);
-        return list.map((x) => ({ title: x.title, url: x.url, at: x.at, o: f.outlet, coin: f.coin, old }));
+        return list.map((x) => ({ title: x.title, url: x.url, at: x.at, o: f.outlet, coin: f.coin, use: f.use ?? '뉴스', old }));
       } catch (e) {
         delete sst.memo[f.url];
         errors.push(`${f.outlet}: ${e.message}`);
@@ -193,8 +219,16 @@ export async function check({ now, cfg, sst, http }) {
   );
   if (turn.length && !read) throw new Error('언론사 RSS를 하나도 못 읽음');
   const have = new Set(sst.cand.map((c) => c.id));
+  sst.all ??= [];
+  const seen = new Set(sst.all.map((x) => x.id));
   for (const x of lists.flat()) {
     if (!x.title || !x.at || now - x.at > KEEP || x.at - now > 10 * MIN) continue;
+    const all = createHash('sha1').update(`${x.o}|${x.title}`).digest('hex').slice(0, 12);
+    if (!x.coin && !seen.has(all)) {
+      seen.add(all);
+      sst.all.push({ id: all, o: x.o, title: x.title.slice(0, 200), url: x.url, at: x.at, use: x.use, isNew: true, ...(x.old ? { old: true } : {}) });
+    }
+    if (x.use !== '뉴스') continue;
     const p = match(x.title, rules, x.coin).map((m) => m.key);
     const cid = createHash('sha1').update(`${x.o}|${x.title}`).digest('hex').slice(0, 12);
     if (!p.length || have.has(cid)) continue;
@@ -216,6 +250,7 @@ export async function check({ now, cfg, sst, http }) {
     if (coin) sst.day.c = (sst.day.c ?? 0) + 1;
     return x;
   });
+  items.push(...extras({ now, cfg, sst, first, sent: items }));
   sst.at = now;
   sst.ready = true;
   return { items, note: `매체 ${read}/${turn.length}개 읽음, 후보 ${sst.cand.length}건${errors.length ? ` / ${errors.join('; ')}` : ''}`, errors };

@@ -25,17 +25,17 @@ export function plain(s) {
 
 const tag = (block, name) => new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i').exec(block)?.[1] ?? null;
 
-/** 날짜 글자 → 밀리초. 시간대가 없으면 한국 시간으로 본다(국내 언론사 RSS). */
-export function parseDate(s) {
+/** 날짜 글자 → 밀리초. 시간대가 없으면 한국 시간으로 본다(국내 언론사 RSS). utc면 세계 표준시(Investing.com). */
+export function parseDate(s, utc = false) {
   const t = plain(s);
   if (!t) return null;
   const zoned = /(?:Z|GMT|UTC|EST|EDT|PST|PDT|[+-]\d{2}:?\d{2})$/i.test(t);
   const iso = /^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}/.test(t) ? t.replace(' ', 'T') : t;
   const ms = Date.parse(zoned ? iso : /T/.test(iso) ? `${iso}+09:00` : `${iso} +0900`);
-  return Number.isFinite(ms) ? ms : null;
+  return Number.isFinite(ms) ? ms + (utc && !zoned ? 9 * 3_600_000 : 0) : null;
 }
 
-export function parseFeed(xml) {
+export function parseFeed(xml, { utc = false } = {}) {
   const text = String(xml ?? '');
   if (!/<(?:rss|feed|rdf:RDF)[\s>]/i.test(text)) throw new Error('RSS가 아닌 응답');
   const firstItem = text.search(/<(?:item|entry)[\s>]/i);
@@ -47,7 +47,7 @@ export function parseFeed(xml) {
     items.push({
       title: plain(tag(b, 'title')),
       url: /^https?:\/\//.test(link) ? link : null,
-      at: parseDate(tag(b, 'pubDate') ?? tag(b, 'published') ?? tag(b, 'updated') ?? tag(b, 'dc:date')),
+      at: parseDate(tag(b, 'pubDate') ?? tag(b, 'published') ?? tag(b, 'updated') ?? tag(b, 'dc:date'), utc),
     });
   }
   return { title, items };

@@ -10,16 +10,18 @@ export const SOURCE_IDS = {
   가격급변: 'prices',
   거래소공지: 'listings',
   고래입금: 'whales',
+  전종목공시: 'filings',
+  해외급등주: 'overseas',
   스테이블코인: 'stables',
   뉴스: 'news',
 };
 
 export const NAMES = {
   BTC: '비트코인', ETH: '이더리움', SOL: '솔라나', HYPE: 'HYPE', XRP: 'XRP', NEAR: '니어', ZEC: '지캐시', LTC: '라이트코인',
-  SP500: 'S&P500', XYZ100: '나스닥100', KR200: '코스피200', EWY: '한국 증시(EWY)', GOLD: '금', SILVER: '은', CL: '국제유가(WTI)', BRENTOIL: '브렌트유', NATGAS: '천연가스',
+  SP500: 'S&P500', XYZ100: '나스닥100', KR200: '코스피200', EWY: '한국 증시(EWY)', GOLD: '금', SILVER: '은', COPPER: '구리', PLATINUM: '백금', PALLADIUM: '팔라듐', JP225: '닛케이225', JPY: '달러/엔', SMH: '반도체 ETF(SMH)', XBI: '바이오 ETF(XBI)', CL: '국제유가(WTI)', BRENTOIL: '브렌트유', NATGAS: '천연가스',
   SMSN: '삼성전자', SKHX: 'SK하이닉스', HYUNDAI: '현대차',
   NVDA: '엔비디아', MU: '마이크론', AVGO: '브로드컴', AMD: 'AMD', GOOGL: '구글', MSFT: '마이크로소프트', AAPL: '애플', AMZN: '아마존',
-  META: '메타', TSLA: '테슬라', MSTR: '스트래티지', COIN: '코인베이스', CRCL: '서클',
+  META: '메타', TSLA: '테슬라', MSTR: '스트래티지', COIN: '코인베이스', CRCL: '서클', SPCX: '스페이스X', INTC: '인텔', PLTR: '팔란티어', ORCL: '오라클', HOOD: '로빈후드', SNDK: '샌디스크', TSM: 'TSMC', CRWV: '코어위브', NBIS: '네비우스', ARM: 'ARM', MRVL: '마벨', RKLB: '로켓랩', KIOXIA: '키옥시아', SOFTBANK: '소프트뱅크', USAR: 'USA레어어스', HIMS: '힘스앤허스', BE: '블룸에너지', WDC: '웨스턴디지털', DELL: '델', QCOM: '퀄컴', IREN: '아이렌', NET: '클라우드플레어', CRWD: '크라우드스트라이크', LLY: '일라이릴리', MRNA: '모더나', NFLX: '넷플릭스', BABA: '알리바바', MINIMAX: '미니맥스', ZHIPU: '즈푸AI', UNITREE: '유니트리', LITE: '루멘텀',
 };
 export const nameOf = (code) => NAMES[code] ?? code;
 /** 지수는 달러가 아니라 포인트로 적는다 */
@@ -59,6 +61,14 @@ export function parseConfig(text) {
   need(typeof whaleMin === 'number' && whaleMin > 0, '"고래_최소개수"는 0보다 큰 숫자여야 해요');
   const coinNewsMax = j['코인뉴스하루최대'] ?? 5;
   need(Number.isInteger(coinNewsMax) && coinNewsMax >= 0, '"코인뉴스하루최대"는 0 이상의 정수여야 해요');
+  const max = (key, d) => {
+    const v = j[key] ?? d;
+    need(Number.isInteger(v) && v >= 0, `"${key}"는 0 이상의 정수여야 해요`);
+    return v;
+  };
+  const themeMax = max('테마급등주하루최대', 15);
+  const foreignMax = max('해외특징주하루최대', 8);
+  const buzzMax = max('화제하루최대', 10);
   const stable = j['스테이블코인_기준'] ?? 1;
   need(typeof stable === 'number' && stable >= 0.3 && stable <= 20, '"스테이블코인_기준"은 0.3에서 20 사이 숫자(%)여야 해요');
   const years = j['국채입찰_만기'] ?? [];
@@ -78,7 +88,7 @@ export function parseConfig(text) {
       return { code, id: xyz ? `xyz:${code}` : code, th: v, xyz };
     });
   const prices = [...th('가격급변_코인', false), ...th('가격급변_주식_지수_원자재', true)];
-  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, years: new Set(years), dart, prices };
+  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, years: new Set(years), dart, prices };
 }
 
 export function parseNews(text) {
@@ -91,7 +101,9 @@ export function parseNews(text) {
     need(typeof f['이름'] === 'string' && /^https:\/\//.test(f['주소'] ?? ''), `"매체"의 ${f['이름'] ?? '?'} 주소가 https로 시작하지 않아요`);
     const every = f['간격'] ?? 10;
     need(Number.isInteger(every) && every >= 5, `"매체"의 ${f['이름']} 간격은 5 이상의 정수(분)여야 해요`);
-    return { outlet: f['이름'], url: f['주소'], coin: f['코인'] === true, every };
+    const use = f['쓰임'] ?? '뉴스';
+    need(['뉴스', '테마', '해외'].includes(use), `"매체"의 ${f['이름']} 쓰임은 뉴스, 테마, 해외 가운데 하나여야 해요`);
+    return { outlet: f['이름'], url: f['주소'], coin: f['코인'] === true, every, use, utc: f['표준시'] === true };
   });
   need(isMap(j['대상']), '"대상" 묶음이 없어요');
   const targets = [];
