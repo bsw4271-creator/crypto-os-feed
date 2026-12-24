@@ -1,0 +1,4 @@
+const UA = { 'user-agent': 'market-alerts/1.0 (personal alert bot; bsw4271-creator@users.noreply.github.com)' };
+const T = [['en', 'Nissan shares jump 13% on revived Honda merger, Toyota tie-up reports'], ['zh-CN', '亞股收市 | 中美貿易協議延長'], ['zh-TW', '亞股收市 | 中美貿易協議延長'], ['en', 'Circle backs Variational with $300 million as Omni moves to Arc'], ['en', 'ASML PLANS LOBBYING PUSH AGAINST US AI CHIP BILL THAT TARGETED NVIDIA - CNBC. $NVDA $ASML']];
+console.log('@@ IP', await (await fetch('https://api.ipify.org')).text().catch(() => '?'));
+for (const [l, q] of T) try { const r = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=${l}|ko`, { headers: UA, signal: AbortSignal.timeout(15000) }); const t = await r.text(); let j = {}; try { j = JSON.parse(t); } catch {} console.log('@@ MM', l, r.status, j.responseStatus, j.quotaFinished, String(j.responseData?.translatedText ?? t).slice(0, 200)); } catch (e) { console.log('@@ MM', e.message); }
