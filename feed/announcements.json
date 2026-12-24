@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-24T08:48:48.928Z",
+ "generated_at": "2026-12-24T09:47:19.252Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,45 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 3,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "입출금",
+   "title": "크레딧코인(CTC) 메인넷 전환으로 인한 입출금 중지 안내 (12/28 오전 11시~)",
+   "url": "https://feed.bithumb.com/notice/1656402",
+   "published_at": "2026-12-24T09:30:00.000Z",
+   "tickers": [
+    "CTC"
+   ],
+   "first_seen_at": "2026-12-24T09:47:19.252Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "점검,입출금",
+   "title": "가상자산 분기실사를 위한 가상자산 입출금 일시 중지 안내",
+   "url": "https://feed.bithumb.com/notice/1656395",
+   "published_at": "2026-12-24T09:00:00.000Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-24T09:47:19.252Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
+   "kind": "delisting",
+   "category": "안내",
+   "title": "아이콘(ICX) 출금 재개 및 출금 지원 종료 예정 안내(12/31 17:00) (종료 시간 변경)",
+   "url": "https://feed.bithumb.com/notice/1656397",
+   "published_at": "2026-12-24T08:55:00.000Z",
+   "tickers": [
+    "ICX"
+   ],
+   "first_seen_at": "2026-12-24T09:47:19.252Z",
+   "is_new": true
+  },
   {
    "source": "bithumb",
    "kind": "delisting",
@@ -363,33 +400,6 @@
     "FCT2"
    ],
    "first_seen_at": "2026-12-17T18:47:16.272Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "delisting",
-   "category": "거래지원종료",
-   "title": "레이(REI) 거래지원 종료",
-   "url": "https://feed.bithumb.com/notice/1656267",
-   "published_at": "2026-12-17T09:40:00.000Z",
-   "tickers": [
-    "REI"
-   ],
-   "first_seen_at": "2026-12-17T09:47:16.981Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "warning",
-   "category": "거래유의",
-   "title": "카바(KAVA) 거래유의종목 지정 연장, 멀티버스엑스(EGLD) 거래유의종목 지정 해제",
-   "url": "https://feed.bithumb.com/notice/1656265",
-   "published_at": "2026-12-17T09:30:00.000Z",
-   "tickers": [
-    "KAVA",
-    "EGLD"
-   ],
-   "first_seen_at": "2026-12-17T09:47:16.981Z",
    "is_new": false
   }
  ],
