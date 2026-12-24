@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-24T05:47:19.779Z",
+ "generated_at": "2026-12-24T06:47:22.011Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -81,7 +81,7 @@
    "source": "bithumb",
    "kind": "notice",
    "category": "입출금",
-   "title": "만트라(MANTRA) 출금 일시 중지 안내 (12/24 오전 9시~)",
+   "title": "만트라(MANTRA) 출금 일시 중지 안내 (12/24 재개)",
    "url": "https://feed.bithumb.com/notice/1656382",
    "published_at": "2026-12-23T06:30:00.000Z",
    "tickers": [
@@ -105,7 +105,7 @@
    "source": "bithumb",
    "kind": "notice",
    "category": "입출금",
-   "title": "알로라(ALLO) 입출금 일시 중지 안내 (12/23 오후 8시~)",
+   "title": "알로라(ALLO) 입출금 일시 중지 안내 (12/24 재개)",
    "url": "https://feed.bithumb.com/notice/1656380",
    "published_at": "2026-12-23T02:30:00.000Z",
    "tickers": [
@@ -376,19 +376,6 @@
     "EGLD"
    ],
    "first_seen_at": "2026-12-17T09:47:16.981Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "listing",
-   "category": "이벤트",
-   "title": "총 1.9억원 상당, 젠레이어(GEN) 원화마켓 추가 기념 에어드랍 이벤트",
-   "url": "https://feed.bithumb.com/notice/1656264",
-   "published_at": "2026-12-17T06:10:00.000Z",
-   "tickers": [
-    "GEN"
-   ],
-   "first_seen_at": "2026-12-17T06:47:21.226Z",
    "is_new": false
   }
  ],
