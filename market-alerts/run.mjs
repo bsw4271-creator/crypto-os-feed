@@ -123,7 +123,10 @@ export async function deliver({ now, cfg, st, items, send, log = () => {} }) {
 export async function tick({ cfg, st, http, send, clock = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log, extra = [] }) {
   const now = clock();
   const { items, sample } = await sweep({ now, cfg, st, http, log });
-  const out = [...extra, ...(await translateItems(items, http)), ...healthItems({ now, cfg, st }), ...weeklyItem({ now, cfg, st })];
+  const { ready, wait } = await translateItems([...(st.untranslated ?? []), ...items], http);
+  st.untranslated = wait;
+  if (wait.length) log(`[번역] ${wait.length}건은 다음 실행에서 다시 옮긴 뒤 보냄`);
+  const out = [...extra, ...ready, ...healthItems({ now, cfg, st }), ...weeklyItem({ now, cfg, st })];
   if (!st.hello && !st.pending.some((x) => x.key === 'hello')) out.unshift(helloItem(cfg, now), ...(sample ? [{ ...sample, src: 'hello', title: `(예시) ${sample.title}` }] : []));
   let ok = await deliver({ now, cfg, st, items: out, send, log });
   if (ok) st.hello = true;

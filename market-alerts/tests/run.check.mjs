@@ -150,6 +150,23 @@ test('한 출처가 막혀도 나머지는 오고, 3시간 넘게 막히면 한 
   assert.equal(w.st.health.prices.since, null);
 });
 
+test('번역이 거절된 소식은 다음 실행에서 우리말로 한 번만 나간다', async () => {
+  const w = world();
+  await w.tick();
+  w.sent.length = 0;
+  w.st.untranslated = [{ key: 'x', src: 'news', icon: '🌏', title: 'Nissan shares jump 13%', lines: [], url: 'https://example.com/', source: 'CNBC', at: w.clock, tr: true }];
+  const json = w.http.json;
+  let ok = false;
+  w.http.json = (u, o) => (String(u).includes('mymemory') ? (ok ? Promise.resolve({ responseStatus: 200, responseData: { translatedText: '닛산 주가 13% 급등' } }) : Promise.reject(new Error('429'))) : json(u, o));
+  w.clock += 5 * MIN; await w.tick();
+  assert.equal(w.sent.length, 0);
+  ok = true;
+  w.clock += 5 * MIN; await w.tick();
+  w.clock += 5 * MIN; await w.tick();
+  assert.equal(w.sent.length, 1);
+  assert.match(w.sent[0].text, /닛산 주가 13% 급등/);
+});
+
 test('요청 수: 정한 간격보다 자주 부르지 않는다', async () => {
   const w = world();
   for (let i = 0; i < 12; i++) { await w.tick(); w.clock += 5 * MIN; }

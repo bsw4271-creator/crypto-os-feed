@@ -58,7 +58,7 @@ export function themeItems({ now, titles, told, room }) {
 const WIN = 3 * HOUR;
 const STOP_KO = /^(속보|단독|종합|특징주|포토|영상|인터뷰|마감|개장|오늘|내일|올해|내년|지난해|작년|상반기|하반기|분기|이번|오전|오후|장중|장초반|전망|기대|기대감|우려|영향|확대|강화|추진|발표|검토|계획|가능성|이유|때문|위해|대비|관련|이상|이하|만에|동안|최대|최고|최저|최초|역대|전년|전월|억원|조원|만원|달러|원대|퍼센트|상승|하락|급등|급락|강세|약세|반등|출발|돌파|주가|시장|투자|기업|정부|미국|중국|일본|한국|글로벌|서울|국내|해외|그룹|대표|회장|사장|공개|개최|선정|체결|지원|도입|운영|진행|시작|본격화|주목|성장|경쟁|서비스|사업|기술|산업|고객|상품)$/;
 const STOP_EN = /^(the|and|for|with|from|after|over|into|says?|said|its|has|have|was|were|will|are|new|stocks?|shares?|markets?|deal|years?|amid|than|that|this|what|why|how|reports?|sources?|could|may|more|billion|million|percent|first|week|wall|street|data|banks?|company|companies|their|his|her|not|but|you|your|about|against|before|inc|corp|plans?|set|get|off|out|all|top|best|just|here|president|tax|end|day|today|talks|ceo|group|global|2026|2027|2025|dec|december)$/i;
-const DULL = /내정|연임|선임|취임|임명|사임|퇴임|조직 ?개편|임원 ?인사|승진|노조|포용금융|MOU|업무 ?협약|맞손|목표가|목표주가|공모주|청약|분양|상장 첫날|상장 추진|이벤트|출시|수상|기부|봉사|장학|마감|출발|개장|코스피|코스닥|증시|환율|새벽배송|클릭 ?e?종목|종목 ?NOW|핫스탁|주간 ?전망|부고|게시판|포토|칼럼|사설|기고|오늘의|날씨|운세|기준금리 전망|주담대|지방 ?이전|세종 ?이전|삭발|연봉|퇴직/;
+const DULL = /내정|연임|선임|취임|임명|사임|퇴임|조직 ?개편|임원 ?인사|승진|노조|포용금융|MOU|업무 ?협약|맞손|목표가|목표주가|공모주|청약|분양|상장 첫날|상장 추진|이벤트|출시|수상|기부|봉사|장학|마감|출발|개장|코스피|코스닥|증시|환율|새벽배송|클릭 ?e?종목|종목 ?NOW|핫스탁|주간 ?전망|부고|게시판|포토|칼럼|사설|기고|오늘의|날씨|운세|기준금리 전망|주담대|지방 ?이전|세종 ?이전|삭발|연봉|퇴직|캠페인|동참|시장조성/;
 const DULL_EN = /\b(stocks? (rise|fall|gain|set|open|close|end|mixed|slip|climb|jump)|stock indexes|stocks were|futures|wall st|market wrap|how to|should you|here's|best|opinion|dow|nasdaq|s&p|nikkei|topix|hang seng|premarket|ASX|FTSE|DAX|yields?|opening|closing)\b/i;
 const josa = (w) => w.replace(/(으로|에서|에게|까지|부터|이라|라며|라고|에는|에도|하며|이며|들은|들이|들의|은|는|이|가|을|를|의|에|로|과|와|도|만)$/, (m) => (w.length - m.length >= 2 ? '' : m));
 
@@ -102,7 +102,7 @@ const CN = /(概念股|概念|板块|板塊|行业股|行業股|股)(集体|集�
 const JP = /(関連株|関連銘柄|関連)が?.{0,6}(急騰|急伸|大幅高|軒並み高|一斉高|急落|ストップ高)/;
 export function foreignTheme(title) {
   if (/[\u3040-\u30ff]/.test(title)) return JP.test(title) ? 'ja' : null;
-  if (/[\u4e00-\u9fff]/.test(title) && !/[가-힣]/.test(title)) return CN.test(title) && !/收评|收評|ETF|指数|指數|大盘|恒指/.test(title) ? 'zh' : null;
+  if (/[\u4e00-\u9fff]/.test(title) && !/[가-힣]/.test(title)) return CN.test(title) && !/收评|收評|收市|收盘|收盤|午评|午評|开盘|開盤|亚股|亞股|ETF|指数|指數|大盘|恒指/.test(title) ? 'zh' : null;
   // "Nissan shares jump 14% on ..." : 큰 회사 한 곳이 10% 넘게 움직인 영어 제목
   const pct = [...title.matchAll(/(\d+(?:\.\d+)?)\s?%/g)].map((m) => Number(m[1]));
   return /\b(shares|stock)\b.{0,20}\b(jumps?|soars?|surges?|rockets?|plunges?|tumbles?|sinks?|crash(es)?)\b/i.test(title) && pct.some((x) => x >= 10 && x <= 90) && !/InvestingPro|transcript|year to date|ytd|since|this year|months?|after hours call/i.test(title) ? 'en' : null;
