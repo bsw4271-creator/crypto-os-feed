@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-24T13:47:22.026Z",
+ "generated_at": "2026-12-24T14:47:22.304Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,34 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 2,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "warning",
+   "category": "안내",
+   "title": "오닉스코인(XCN) 유의촉구 안내",
+   "url": "https://feed.bithumb.com/notice/1656404",
+   "published_at": "2026-12-24T13:55:02.000Z",
+   "tickers": [
+    "XCN"
+   ],
+   "first_seen_at": "2026-12-24T14:47:22.304Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
+   "kind": "notice",
+   "category": "입출금",
+   "title": "오닉스코인(XCN) 입출금 일시 중단 안내",
+   "url": "https://feed.bithumb.com/notice/1656403",
+   "published_at": "2026-12-24T13:45:33.000Z",
+   "tickers": [
+    "XCN"
+   ],
+   "first_seen_at": "2026-12-24T14:47:22.304Z",
+   "is_new": true
+  },
   {
    "source": "bithumb",
    "kind": "notice",
