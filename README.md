@@ -46,6 +46,6 @@ Crypto OS의 **공개 브리핑 피드**입니다. 그록봇 등 AI가 링크 �
 - `strategies/` — 모의매매와 같은 전략 4개
 - `signal.mjs`, `lib/trend.mjs` — BTC 추세 신호 (GitHub Actions `signal`이 매시 7분에 실행, 새 4시간봉이 닫혔을 때만 파일이 바뀜). 하이퍼리퀴드 공개 캔들·펀딩만 읽고, 허용 목록 밖 요청은 거절한다. 봉마다 한 줄 기록: `signals/btc_trend_log.jsonl`
 - `alert.mjs`, `lib/alert.mjs` — 텔레그램 알림. 피드 실행 때마다 신호 파일과 그록봇 감시 파일을 보고, **신호(HYPE·BTC·ETH)가 바뀌었거나, 신호 파일이 고장 났거나(8시간 넘게 새 봉 없음 포함), 그록봇 감시에 이상이 있을 때만** 소유자에게 한 번 보낸다. 신호를 계산하거나 주문하지 않는다. 비밀값 `TELEGRAM_BOT_TOKEN`·`TELEGRAM_CHAT_ID`가 없으면 아무것도 하지 않는다. 마지막으로 알린 상태는 `signals/telegram_state.json`에 두고(전송에 성공했을 때만 바뀜), 전송이 실패하면 다음 실행이 다시 보내고 그 실행은 실패로 표시된다. 보낼 글 미리보기: `node alert.mjs --dry`
-- `market-alerts/` — 시장 속보(국채 입찰·미국 지표·공시·가격 급변·거래소 공지·코인 소식·뉴스)를 같은 텔레그램 방에 보낸다(소리 남, 00~07시는 소리 없이). 신호 계산과 따로 돌고 그록봇은 읽지 않는다. 설명은 [market-alerts/README.md](market-alerts/README.md)
+- `market-alerts/` — 시장 속보(국채 입찰·미국 지표·공시·가격 급변·거래소 공지·코인 소식·테마주·해외 급등주·뉴스)를 같은 텔레그램 방에 보낸다(밤낮 소리 남). 신호 계산과 따로 돌고 그록봇은 읽지 않는다. 설명은 [market-alerts/README.md](market-alerts/README.md)
 - `book.mjs`, `lib/book.mjs` — 하이퍼리퀴드 공개 호가로 지금 시장가 주문을 내면 드는 비용(BTC·ETH·HYPE 현물·선물, 100·1,000·10,000달러). 피드 실행 때마다 `costs/book_YYYY-MM.jsonl`에 한 줄씩, 최근 30일 요약은 `costs/book_summary.json`. 허용 요청은 spotMeta·l2Book뿐.
 - `tests/` — `node --test`

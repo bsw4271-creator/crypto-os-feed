@@ -18,8 +18,11 @@ import * as listings from './sources/listings.mjs';
 import * as news from './sources/news.mjs';
 import * as whales from './sources/whales.mjs';
 import * as stables from './sources/stables.mjs';
+import * as filings from './sources/filings.mjs';
+import * as overseas from './sources/overseas.mjs';
+import { translateItems } from './lib/translate.mjs';
 
-export const SOURCES = [auctions, macro, stables, prices, news, dart, listings, whales];
+export const SOURCES = [auctions, macro, stables, prices, news, overseas, dart, filings, listings, whales];
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** 새 상태. 저장 파일이 없거나 깨졌으면 처음부터(지난 소식을 쏟아내지 않고 기준선만 잡는다). */
@@ -36,7 +39,7 @@ export async function sweep({ now, cfg, st, http, only = null, force = false, lo
       const h = (st.health[s.id] ??= { okAt: null, fails: 0, since: null, error: null, told: null });
       if (!force && !s.due({ now, sst, cfg })) return;
       try {
-        const r = await s.check({ now, cfg, sst, http });
+        const r = await s.check({ now, cfg, sst, http, force });
         items.push(...r.items.map((x) => ({ ...x, src: s.id })));
         sample ??= r.sample ?? null;
         Object.assign(h, { okAt: now, fails: 0, since: null, error: null });
@@ -120,7 +123,7 @@ export async function deliver({ now, cfg, st, items, send, log = () => {} }) {
 export async function tick({ cfg, st, http, send, clock = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log, extra = [] }) {
   const now = clock();
   const { items, sample } = await sweep({ now, cfg, st, http, log });
-  const out = [...extra, ...items, ...healthItems({ now, cfg, st }), ...weeklyItem({ now, cfg, st })];
+  const out = [...extra, ...(await translateItems(items, http)), ...healthItems({ now, cfg, st }), ...weeklyItem({ now, cfg, st })];
   if (!st.hello && !st.pending.some((x) => x.key === 'hello')) out.unshift(helloItem(cfg, now), ...(sample ? [{ ...sample, src: 'hello', title: `(예시) ${sample.title}` }] : []));
   let ok = await deliver({ now, cfg, st, items: out, send, log });
   if (ok) st.hello = true;

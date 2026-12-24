@@ -12,9 +12,26 @@ const COINBASE = 'https://api.exchange.coinbase.com/products';
 
 const names = (t) => [...t.matchAll(/([^\s,()]+)\(([A-Z0-9]{1,15})\)/g)].map((m) => `${m[1]}(${m[2]})`);
 
-/** 바이낸스 제목 → { title, icon } 또는 null. 담보·마진·이벤트·주식 토큰 공지는 뺀다. */
+/** "BB, JOE, STRAX & WAXP" → "BB, JOE, STRAX, WAXP" */
+const list = (s) => s.split(/\s*(?:,|&|\band\b)\s*/i).map((x) => x.trim()).filter(Boolean).join(', ');
+const UNTIL = String.raw`(?=,?\s*(?:&\s*|and\s+)?(?:Remove|Extend|Add)\b|\s+(?:on\s+)?\(?\d{4}-\d{2}-\d{2}|\s*$)`;
+
+/** 바이낸스 제목 → { title, icon, lines? } 또는 null. 담보·마진·이벤트·주식 토큰 공지는 뺀다. */
 export function binanceTitle(t) {
-  let m = /^Binance Will (?:Resume Listing of|List) (.+?)(?:\s+with\s.+|\s*-?\s*\(?\d{4}-\d{2}-\d{2}\)?.*)?$/i.exec(t);
+  // 유의 종목(모니터링 태그). 한 공지에 지정과 해제가 함께 나오기도 한다
+  if (/(?:Monitoring|Seed) Tag/i.test(t) && !/^Binance Will (?:Resume Listing of|List) /i.test(t)) {
+    const add = new RegExp(`(?:Extend|Add) the Monitoring Tags? (?:to Include|to|for) (.+?)${UNTIL}`, 'i').exec(t)?.[1];
+    const off = [...t.matchAll(new RegExp(`Remove the (Monitoring|Seed) Tags? (?:for|from|on) (.+?)${UNTIL}`, 'gi'))].map((x) => `${/seed/i.test(x[1]) ? '시드 태그' : '유의 종목'} 해제: ${list(x[2])}`);
+    if (add) return { icon: '⚠️', title: `바이낸스 유의 종목 지정: ${list(add)}`, lines: ['상장폐지 심사를 받을 수 있다는 표시입니다.', ...off] };
+    return off.length ? { icon: '✅', title: `바이낸스 ${off.join(' / ')}` } : null;
+  }
+  let m = /^Binance Futures Will Delist (.+?)\s*(?:\((\d{4})-(\d{2})-(\d{2})\))?$/i.exec(t);
+  if (m) {
+    if (/TradFi/i.test(m[1])) return null;
+    const who = list(m[1].replace(/\s*(?:USDⓈ-M|COIN-M|USDT-M)?(?:argined)?\s*(?:Perpetual|Delivery)?\s*Contracts?$/i, '').replace(/USDT\b/g, ''));
+    return { icon: '⛔', title: `바이낸스 선물 상장폐지: ${/^Multiple$/i.test(who) ? '여러 종목(공지 확인)' : who}${m[2] ? ` (${Number(m[3])}/${Number(m[4])})` : ''}` };
+  }
+  m = /^Binance Will (?:Resume Listing of|List) (.+?)(?:\s+with\s.+|\s*-?\s*\(?\d{4}-\d{2}-\d{2}\)?.*)?$/i.exec(t);
   if (m) return { icon: '🆕', title: `바이낸스 현물 상장: ${m[1].trim()}` };
   m = /^Binance Will Delist (.+?) on (\d{4})-(\d{2})-(\d{2})/i.exec(t);
   if (m) return { icon: '⛔', title: `바이낸스 상장폐지 예정: ${m[1].trim()} (${Number(m[3])}/${Number(m[4])})` };
@@ -43,6 +60,8 @@ export function upbitTitle(t) {
   return null;
 }
 
+const MOOD = { '🆕': '[호재] ', '✅': '[호재] ', '⛔': '[악재] ', '⚠️': '[악재] ' };
+
 export const due = ({ now, sst }) => now - (sst.at ?? 0) >= 5 * MIN - 20_000;
 
 export async function check({ now, sst, http }) {
@@ -59,7 +78,8 @@ export async function check({ now, sst, http }) {
     }
   };
   await Promise.all([
-    ...[48, 161].map((cat) =>
+    // 48 새 상장, 49 새 소식(유의 종목 지정은 주로 여기), 161 상장폐지
+    ...[48, 49, 161].map((cat) =>
       part(`바이낸스${cat}`, async () => {
         const j = await http.json(BINANCE(cat));
         const list = j?.data?.catalogs?.[0]?.articles ?? j?.data?.articles;
@@ -90,18 +110,18 @@ export async function check({ now, sst, http }) {
       return first ? [] : bases.filter((b) => !known.has(b)).map((b) => ({ key: `cb|${b}`, at: now, url: `https://exchange.coinbase.com/trade/${b}-USD`, source: '코인베이스', hit: { icon: '🆕', title: `코인베이스 새 달러 시장: ${b}` } }));
     }),
   ]);
-  if (errors.length === 5) throw new Error(errors[0]);
+  if (errors.length === 6) throw new Error(errors[0]);
   const items = [];
   const titles = new Set();
   for (const x of found) {
     sst.seen[x.key] = now;
     if (x.first || !x.hit || titles.has(x.hit.title) || (x.at && now - x.at > DAY)) continue;
     titles.add(x.hit.title);
-    items.push({ key: x.key, icon: x.hit.icon, title: x.hit.title, lines: [], url: x.url, source: x.source, at: x.at ?? now });
+    items.push({ key: x.key, icon: x.hit.icon, title: `${MOOD[x.hit.icon] ?? ''}${x.hit.title}`, lines: x.hit.lines ?? [], url: x.url, source: x.source, at: x.at ?? now });
   }
   // 목록에 오래 남는 공지가 다시 새것으로 보이지 않게 넉넉히 둔다
   for (const [k, t] of Object.entries(sst.seen)) if (now - t > 60 * DAY) delete sst.seen[k];
   sst.at = now;
   sst.ready = true;
-  return { items, note: `${5 - errors.length}/5곳 읽음${errors.length ? ` / ${errors.join('; ')}` : ''}`, errors };
+  return { items, note: `${6 - errors.length}/6곳 읽음${errors.length ? ` / ${errors.join('; ')}` : ''}`, errors };
 }

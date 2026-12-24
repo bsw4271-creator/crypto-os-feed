@@ -21,3 +21,18 @@ export function parseChannel(html) {
 
 /** 코인니스는 제목을 [ ]로 감싼다. 안쪽만 쓴다. */
 export const unbracket = (t) => /^\[(.+)\]$/.exec(t)?.[1] ?? t;
+
+/** 한 글에 "제목 / 주소 / 제목 / 주소"가 여러 번 나오면 제목마다 나눈다 */
+export function splitPosts(posts) {
+  return posts.flatMap((p) => {
+    const urls = p.text.filter((x) => /^https?:\/\/\S+$/.test(x));
+    if (!urls.length) return [p];
+    const out = [];
+    p.text.forEach((x, i) => {
+      if (/^https?:/.test(x)) return;
+      if (/^https?:\/\/\S+$/.test(p.text[i + 1] ?? '')) out.push({ ...p, title: x, url: p.text[i + 1] });
+    });
+    // 제목 하나에 주소 하나인 보통 글은 첫 줄을 제목으로 둔다
+    return out.length > 1 ? out : [{ ...p, url: urls[0] }];
+  });
+}

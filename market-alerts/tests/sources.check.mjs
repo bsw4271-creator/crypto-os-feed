@@ -291,6 +291,7 @@ test('거래소 공지: 3주치 실제 제목 122개에서 상장·폐지·유�
     '빗썸 거래지원 종료: 웨이브(WAVES), 맵프로토콜(MAPO)',
     '빗썸 거래유의 지정: 플럭스(FLUX)',
     '빗썸 원화 상장: 밈코인(MEME), 퀀트(QNT)',
+    '바이낸스 선물 상장폐지: 여러 종목(공지 확인)',
     '바이낸스 상장폐지 예정: PNUT (12/16)',
     '빗썸 거래유의 지정: 펌프(PUMPBTC)',
     '빗썸 원화 상장: 젠레이어(GEN)',
@@ -306,6 +307,41 @@ test('바이낸스 상장 제목의 군더더기를 뗀다', () => {
   assert.equal(listings.binanceTitle('Binance Futures Will Launch Multiple USDⓈ-Margined TradFi Perpetual Contracts (2026-12-23)'), null);
 });
 
+test('바이낸스 유의 종목(모니터링 태그) 지정과 해제 (2026년 실제 제목)', () => {
+  const b = listings.binanceTitle;
+  assert.deepEqual(b('Binance Will Extend the Monitoring Tag to Include BB, JOE, MANTRA, RVN, SAGA, STRAX, TNSR & WAXP on 2026-12-24'), { icon: '⚠️', title: '바이낸스 유의 종목 지정: BB, JOE, MANTRA, RVN, SAGA, STRAX, TNSR, WAXP', lines: ['상장폐지 심사를 받을 수 있다는 표시입니다.'] });
+  const both = b('Binance Will Extend the Monitoring Tag to Include BANK, INIT, MITO, ONE, THE & ZIL, Remove the Seed Tag for MORPHO & HYPE on 2026-11-20');
+  assert.equal(both.title, '바이낸스 유의 종목 지정: BANK, INIT, MITO, ONE, THE, ZIL');
+  assert.equal(both.lines[1], '시드 태그 해제: MORPHO, HYPE');
+  assert.equal(b('Binance Will Extend the Monitoring Tag to Include BICO & CVC on 2026-10-09').title, '바이낸스 유의 종목 지정: BICO, CVC');
+  assert.equal(b('Binance Will Remove the Monitoring Tag for ABC on 2026-10-09').title, '바이낸스 유의 종목 해제: ABC');
+  assert.equal(b('Binance Will List Monad (MON) with Seed Tag Applied').title, '바이낸스 현물 상장: Monad (MON)');
+});
+
+test('바이낸스 선물 상장폐지: 코인만, 주식 토큰은 뺀다', () => {
+  const b = listings.binanceTitle;
+  assert.equal(b('Binance Futures Will Delist PTBUSDT and MITOUSDT USDⓈ-M Perpetual Contracts (2026-10-23)').title, '바이낸스 선물 상장폐지: PTB, MITO (10/23)');
+  assert.equal(b('Binance Futures Will Delist Multiple USDⓈ-M Perpetual Contracts').title, '바이낸스 선물 상장폐지: 여러 종목(공지 확인)');
+  for (const t of ['Binance Futures Will Delist USDⓈ-M FLEXUSDT TradFi Perpetual Contract (2026-12-29)', 'Binance Margin Will Delist INIT on 2026-12-22', 'Notice of Removal of Spot Trading Pairs - 2026-12-18', 'Binance Futures Will List USDⓈ-M & COIN-M Quarterly 0625 Delivery Contracts (2026-12-25)', 'Binance Futures Will Apply Last Price Protected Mechanism on USDⓈ-Margined INITUSDT Perpetual Contract (2026-12-22)']) assert.equal(b(t), null, t);
+});
+
+test('바이낸스: 새 소식 게시판(49)의 유의 종목 공지를 [악재]로 한 번 보낸다', async () => {
+  let art = [];
+  const http = makeHttp({ sleep: noSleep, fetchImpl: fakeFetch([[/catalogId=49/, () => ({ data: { catalogs: [{ articles: art }] } })], [/catalogId/, { data: { catalogs: [{ articles: [] }] } }], [/bithumb/, []], [/upbit_news/, channel('upbit_news', [])], [/coinbase/, [{ base_currency: 'BTC', quote_currency: 'USD' }]]]) });
+  const sst = {};
+  await listings.check({ now: T('2026-12-24T03:55:00Z'), sst, http });
+  art = [{ code: 'abc', title: 'Binance Will Extend the Monitoring Tag to Include BB, JOE & WAXP on 2026-12-24', releaseDate: T('2026-12-24T04:00:00Z') }];
+  const r = await listings.check({ now: T('2026-12-24T04:00:30Z'), sst, http });
+  assert.deepEqual(r.items.map((x) => x.title), ['[악재] 바이낸스 유의 종목 지정: BB, JOE, WAXP']);
+  assert.equal((await listings.check({ now: T('2026-12-24T04:05:30Z'), sst, http })).items.length, 0);
+});
+
+test('공지를 직접 못 읽는 거래소의 상장폐지는 코인 매체 한 곳으로도 알린다', () => {
+  const k = (t) => news.match(t, cfg.news, true).map((x) => x.key);
+  assert.ok(k('코인베이스, PNUT·DOLO 등 5종 상장 폐지').includes('코인베이스(공지)|상장폐지·유의 지정'));
+  for (const t of ['업비트·빗썸 0G 거래 유의 종목 지정 기간 연장', '이더리움 비축 기업 BTCS, 나스닥 상장 유지 조건 미달', '코인베이스, DAWN 상장 로드맵 추가', '바이낸스 8종 코인 거래유의 지정']) assert.ok(!k(t).some((x) => x.endsWith('상장폐지·유의 지정')), t);
+});
+
 test('코인베이스: 새 코인의 달러 시장만, 한 곳이 막혀도 나머지는 본다', async () => {
   let products = [{ base_currency: 'BTC', quote_currency: 'USD' }];
   const http = makeHttp({ sleep: noSleep, fetchImpl: fakeFetch([[/catalogId/, { data: { catalogs: [{ articles: [] }] } }], [/bithumb/, 403], [/upbit_news/, channel('upbit_news', [])], [/coinbase/, () => products]]) });
@@ -313,8 +349,8 @@ test('코인베이스: 새 코인의 달러 시장만, 한 곳이 막혀도 나�
   await listings.check({ now: T('2026-12-23T00:00:00Z'), sst, http });
   products = [...products, { base_currency: 'BTC', quote_currency: 'INR' }, { base_currency: 'NEWC', quote_currency: 'USD' }];
   const r = await listings.check({ now: T('2026-12-23T00:05:00Z'), sst, http });
-  assert.deepEqual(r.items.map((x) => x.title), ['코인베이스 새 달러 시장: NEWC']);
-  assert.match(r.note, /4\/5곳 읽음/);
+  assert.deepEqual(r.items.map((x) => x.title), ['[호재] 코인베이스 새 달러 시장: NEWC']);
+  assert.match(r.note, /5\/6곳 읽음/);
 });
 
 /* ---------- 뉴스 ---------- */

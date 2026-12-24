@@ -42,6 +42,7 @@ function world() {
     [/binance/, { data: { catalogs: [{ articles: [] }] } }],
     [/bithumb/, []],
     [/coinbase\.com\/products/, [{ base_currency: 'BTC', quote_currency: 'USD' }]],
+    [/stockanalysis\.com/, '<table><tr><th>No.</th><th>Symbol</th><th>Company Name</th><th>Market Cap</th><th>Stock Price</th><th>% Change</th></tr><tr><td>1</td><td>AAPL</td><td>Apple Inc.</td><td>4.98T</td><td>342.43</td><td>0.26%</td></tr></table>'],
     [/kraken/, { result: { USDTZUSD: { c: ['0.9988'] }, USDCUSD: { c: ['0.9997'] } } }],
     [/coins\.llama\.fi/, { coins: { 'coingecko:tether': { price: 0.9988 }, 'coingecko:usd-coin': { price: 0.9998 } } }],
     [/t\.me\/s\//, (u) => channel(u.split('/').at(-1), [])],
@@ -71,7 +72,7 @@ test('처음 켜면 인사와 예시 한 건만 보내고, 지난 소식을 쏟�
   assert.match(w.sent[0].text, /이 방으로 시장 속보도 보냅니다/);
   assert.match(w.sent[0].text, /\(예시\) 미 국채 5년물 입찰/);
   assert.doesNotMatch(w.sent[0].text, /삼성전자/);
-  assert.equal(w.sent[0].silent, true);
+  assert.equal(w.sent[0].silent, false); // 한국 새벽 2시 30분에도 소리가 난다(2026-12-24 소유자 요청)
   w.clock += 5 * MIN;
   await w.tick();
   assert.equal(w.sent.length, 1);
@@ -149,11 +150,10 @@ test('한 출처가 막혀도 나머지는 오고, 3시간 넘게 막히면 한 
   assert.equal(w.st.health.prices.since, null);
 });
 
-test('요청 수: 한 시간에 언론사 한 곳을 6번보다 자주 부르지 않는다', async () => {
+test('요청 수: 정한 간격보다 자주 부르지 않는다', async () => {
   const w = world();
   for (let i = 0; i < 12; i++) { await w.tick(); w.clock += 5 * MIN; }
-  const one = cfg.news.feeds[0].url;
-  assert.ok(w.calls.filter((c) => c.url === one).length <= 7);
+  for (const f of cfg.news.feeds) assert.ok(w.calls.filter((c) => c.url === f.url).length <= 60 / f.every + 1, f.url);
 });
 
 test('긴 묶음의 뒷부분만 실패하면 뒷부분만 다시 보낸다', async () => {
@@ -170,13 +170,14 @@ test('긴 묶음의 뒷부분만 실패하면 뒷부분만 다시 보낸다', as
   for (let i = 0; i < 40; i++) assert.equal(all.split(`<b>${i} `).length - 1, 1, `${i}번`);
 });
 
-test('소리: 끄면 늘 소리 없이, 켜면 밤에만 소리 없이', async () => {
+test('소리: 밤에도 나고, 끄면 늘 없고, 시간을 정하면 그때만 없다', async () => {
   const one = [{ key: 'a', src: 'news', icon: '•', title: 't', lines: [], source: 's' }];
   const at = async (c, t) => { let m; await deliver({ now: T(t), cfg: c, st: freshState(0), items: one, send: async (x) => { m = x; } }); return m.silent; };
-  assert.equal(cfg.sound, true); // 실제 설정(2026-12-23 소유자 요청)
+  assert.equal(await at(cfg, '2026-12-22T18:00:00Z'), false); // 실제 설정: 새벽 3시에도 소리(2026-12-24 소유자 요청)
+  const night = { ...cfg, quiet: ['00:00', '07:00'] };
   assert.equal(await at({ ...cfg, sound: false }, '2026-12-23T03:00:00Z'), true); // 한국 낮 12시
-  assert.equal(await at({ ...cfg, sound: true }, '2026-12-23T03:00:00Z'), false);
-  assert.equal(await at({ ...cfg, sound: true }, '2026-12-22T18:00:00Z'), true); // 한국 새벽 3시
+  assert.equal(await at(night, '2026-12-23T03:00:00Z'), false);
+  assert.equal(await at(night, '2026-12-22T18:00:00Z'), true); // 한국 새벽 3시
 });
 
 test('월요일 아침 점검은 한 번만', () => {
