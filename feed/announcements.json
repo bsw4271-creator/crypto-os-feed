@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-25T01:47:18.789Z",
+ "generated_at": "2026-12-25T02:32:51.213Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -400,19 +400,6 @@
     "OSMO"
    ],
    "first_seen_at": "2026-12-18T05:17:27.618Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "listing",
-   "category": "신규서비스",
-   "title": "코인 이자받기(고정형 스테이킹) 트론(TRX) 오픈 안내",
-   "url": "https://feed.bithumb.com/notice/1656261",
-   "published_at": "2026-12-18T02:06:50.000Z",
-   "tickers": [
-    "TRX"
-   ],
-   "first_seen_at": "2026-12-18T02:47:32.417Z",
    "is_new": false
   }
  ],
