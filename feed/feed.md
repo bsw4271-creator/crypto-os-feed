@@ -1,8 +1,8 @@
 # Crypto OS 브리핑 피드
 
-- 생성: 2026-12-26 12:47 KST (UTC 2026-12-26T03:47:24.793Z)
-- 다음 갱신 예상: 2026-12-26T05:47:24.793Z 까지. 이 시각이 지났으면 피드가 멈춘 것.
-- 시장: **neutral** · BTC 24h 0.32% · 7d 5.90% · 24h 상승 6/15
+- 생성: 2026-12-26 13:47 KST (UTC 2026-12-26T04:47:20.822Z)
+- 다음 갱신 예상: 2026-12-26T06:47:20.822Z 까지. 이 시각이 지났으면 피드가 멈춘 것.
+- 시장: **neutral** · BTC 24h -0.71% · 7d 4.45% · 24h 상승 3/15
 - 스테이블코인 공급: 281.0B USD · 1일 0.34% · 7일 0.35%
 - 큰 지갑 이동(이더리움, 1M USD 이상): 0건 · 거래소로 0.0M · 거래소에서 0.0M
 - 고래 이동은 OS 위험 검사 대상 아님 · OS Smart Money는 이 피드에 미포함
@@ -10,18 +10,18 @@
 
 | 종목 | 품질 | 가격 | 24h | 7d | RSI | BB위치 | 지금 롱 진입 | 지금 롱 청산 | 지금 숏 진입 | HL 현물 | HL 선물 |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| BTCUSDT | ok | 49530.9 | 0.32% | 5.90% | 49.46 | 0.28 | — | — | bounce_fade | UBTC/USDC (-0.16%) | BTC (-0.14%, OI -1.01%) |
-| ETHUSDT | ok | 1571.76 | 0.52% | 1.04% | 45.88 | 0.20 | — | — | bounce_fade | UETH/USDC (0.10%) | ETH (0.11%, OI 0.41%) |
-| SOLUSDT | ok | 60.56 | -1.29% | 2.14% | 39.82 | 0.09 | — | — | bounce_fade, breakdown | USOL/USDC (0.00%) | SOL (-0.01%, OI -0.15%) |
-| HYPEUSDT | ok | 69.16 | -1.86% | 4.47% | 44.25 | 0.25 | — | ema, macd | ema, macd, bounce_fade | HYPE/USDC (0.14%) | HYPE (0.13%, OI -0.15%) |
-| ZROUSDT | ok | 0.631 | -4.39% | -9.47% | 46.18 | 0.38 | — | macd | macd, bounce_fade | — | ZRO (0.76%, OI -0.12%) |
-| ZECUSDT | ok | 803.9 | -0.42% | 18.45% | 50.74 | 0.28 | — | — | bounce_fade | — | ZEC (0.61%, OI -1.56%) |
-| XRPUSDT | ok | 0.8106 | -0.12% | 2.91% | 46.58 | 0.16 | — | ema | ema, bounce_fade | — | XRP (-0.11%, OI -0.46%) |
-| XMRUSDT | ok | 409.54 | 4.90% | 12.18% | 65.35 | 0.81 | — | ema, rsi | ema, rsi, bounce_fade | — | XMR (-0.96%, OI -0.68%) |
-| PUMPUSDT | ok | 0.003146 | -1.87% | 10.46% | 56.72 | 0.65 | — | macd | macd, bounce_fade | — | PUMP (0.22%, OI -1.58%) |
-| NEARUSDT | ok | 2.255 | -0.31% | -7.54% | 52.95 | 0.54 | — | — | bounce_fade | — | NEAR (0.60%, OI -0.08%) |
-| LITUSDT | ok | 2.5949 | 2.01% | 2.13% | 58.72 | 0.70 | — | — | bounce_fade | — | LIT (0.12%, OI -0.19%) |
-| STRKUSDT | ok | 0.06176 | -6.31% | 34.49% | 45.97 | 0.32 | — | — | bounce_fade | — | STRK (1.62%, OI -0.24%) |
-| ENAUSDT | ok | 0.1293 | -1.90% | 5.29% | 47.45 | 0.40 | — | — | bounce_fade | — | ENA (-0.11%, OI -4.54%) |
-| AAVEUSDT | ok | 94.52 | 0.70% | -3.16% | 45.39 | 0.28 | — | — | bounce_fade | — | AAVE (-0.10%, OI -0.01%) |
-| TAOUSDT | ok | 175.1 | 4.04% | 3.73% | 66.21 | 0.92 | — | rsi | bb, rsi, bounce_fade | — | TAO (0.19%, OI -0.34%) |
+| BTCUSDT | ok | 49024.1 | -0.71% | 4.45% | 40.28 | 0.00 | — | ema | ema, bounce_fade, breakdown | UBTC/USDC (-0.19%) | BTC (-0.16%, OI 0.65%) |
+| ETHUSDT | ok | 1562.95 | -0.13% | 0.29% | 41.41 | 0.07 | — | ema | ema, bounce_fade | UETH/USDC (-0.48%) | ETH (-0.38%, OI -0.62%) |
+| SOLUSDT | ok | 59.98 | -2.46% | 0.22% | 33.28 | -0.06 | bb | ema | ema (과매도) | USOL/USDC (-0.44%) | SOL (-0.45%, OI 0.13%) |
+| HYPEUSDT | ok | 68.9 | -2.10% | 3.61% | 41.55 | 0.16 | — | — | bounce_fade | HYPE/USDC (-0.37%) | HYPE (-0.40%, OI 0.09%) |
+| ZROUSDT | ok | 0.63 | -4.69% | -9.48% | 45.42 | 0.38 | — | — | bounce_fade | — | ZRO (-0.81%, OI -0.09%) |
+| ZECUSDT | ok | 800.1 | -2.30% | 17.52% | 48.48 | 0.21 | — | ema | ema, bounce_fade | — | ZEC (-0.59%, OI 3.29%) |
+| XRPUSDT | ok | 0.8039 | -0.84% | 1.49% | 40.13 | -0.03 | bb | — | breakdown (과매도) | — | XRP (-0.31%, OI -0.52%) |
+| XMRUSDT | ok | 403.99 | 3.66% | 9.87% | 57.71 | 0.65 | — | — | bounce_fade | — | XMR (0.01%, OI -0.24%) |
+| PUMPUSDT | ok | 0.003135 | 0.00% | 9.04% | 54.48 | 0.57 | — | ema | ema, bounce_fade | — | PUMP (-0.41%, OI -0.20%) |
+| NEARUSDT | ok | 2.248 | -0.53% | -7.75% | 50.44 | 0.48 | — | — | bounce_fade | — | NEAR (-0.14%, OI -0.40%) |
+| LITUSDT | ok | 2.584 | 0.90% | 2.64% | 56.96 | 0.66 | — | ema | ema, bounce_fade | — | LIT (-0.13%, OI -0.09%) |
+| STRKUSDT | ok | 0.06269 | -3.66% | 37.18% | 51.46 | 0.59 | — | — | — | — | STRK (-1.44%, OI 1.14%) |
+| ENAUSDT | ok | 0.1283 | -3.82% | 4.14% | 44.16 | 0.31 | — | macd | macd, bounce_fade | — | ENA (-0.61%, OI -1.03%) |
+| AAVEUSDT | ok | 93.88 | -0.54% | -3.46% | 41.31 | 0.20 | — | ema | ema, bounce_fade | — | AAVE (-0.73%, OI 0.03%) |
+| TAOUSDT | ok | 173.1 | 2.61% | 1.70% | 57.27 | 0.70 | — | — | bounce_fade | — | TAO (-1.35%, OI -0.62%) |
