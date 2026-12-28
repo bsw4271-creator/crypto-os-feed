@@ -101,5 +101,5 @@ export async function check({ now, cfg, sst, http }) {
   sst.ring = [...sst.ring.filter(([t]) => now - t <= WINDOW), [now, snap]];
   sst.ready = true;
   const missing = cfg.prices.filter((w) => !cur[w.id]).map((w) => w.code);
-  return { items: hits.length ? [format(hits, now)] : [], note: `${Object.keys(snap).length}/${cfg.prices.length}종목${missing.length ? ` / 없는 이름: ${missing.join(', ')}` : ''}` };
+  return { items: hits.length ? [{ ...format(hits, now), names: hits.slice(0, 4).map((h) => nameOf(h.code)) }] : [], note: `${Object.keys(snap).length}/${cfg.prices.length}종목${missing.length ? ` / 없는 이름: ${missing.join(', ')}` : ''}` };
 }

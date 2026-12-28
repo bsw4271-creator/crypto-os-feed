@@ -21,6 +21,7 @@ import * as stables from './sources/stables.mjs';
 import * as filings from './sources/filings.mjs';
 import * as overseas from './sources/overseas.mjs';
 import { translateItems } from './lib/translate.mjs';
+import { fromPool } from './lib/reasons.mjs';
 
 export const SOURCES = [auctions, macro, stables, prices, news, overseas, dart, filings, listings, whales];
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -123,6 +124,11 @@ export async function deliver({ now, cfg, st, items, send, log = () => {} }) {
 export async function tick({ cfg, st, http, send, clock = Date.now, sleep = (ms) => new Promise((r) => setTimeout(r, ms)), log = console.log, extra = [] }) {
   const now = clock();
   const { items, sample } = await sweep({ now, cfg, st, http, log });
+  for (const x of items)
+    if (x.src === 'prices' && x.names) {
+      const why = fromPool({ now, names: x.names, titles: st.src.news?.all ?? [], big: st.src.news?.big ?? [] });
+      if (why) x.lines = [...(x.lines ?? []), why];
+    }
   const { ready, wait } = await translateItems([...(st.untranslated ?? []), ...items], http);
   st.untranslated = wait;
   if (wait.length) log(`[번역] ${wait.length}건은 다음 실행에서 다시 옮긴 뒤 보냄`);

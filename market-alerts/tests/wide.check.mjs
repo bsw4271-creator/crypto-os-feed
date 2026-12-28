@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { buzzItems, foreignItems, foreignTheme, stockOf, themeItems, themeOf } from '../lib/themes.mjs';
+import { urgent } from '../lib/themes.mjs';
+import * as why from '../lib/reasons.mjs';
 import { splitPosts } from '../lib/channel.mjs';
 import { parseDate } from '../lib/xml.mjs';
 import { translateItems } from '../lib/translate.mjs';
@@ -141,4 +143,96 @@ test('시각: 시간대가 없는 날짜는 한국 시간, 인베스팅은 세�
   assert.equal(parseDate('2026-12-24 02:51:00'), T('2026-12-23T17:51:00Z'));
   assert.equal(parseDate('2026-12-24 02:51:00', true), T('2026-12-24T02:51:00Z'));
   assert.equal(parseDate('Thu, 24 Dec 2026 02:51:00 GMT', true), T('2026-12-24T02:51:00Z'));
+});
+
+/* ---------- 2026-12-28: 큰 사건과 급등락 이유 ---------- */
+
+test('큰 사건은 하루 상한이 차도 바로 알린다 (2026-12-28 쿠바 공습, 실제 제목과 시각)', () => {
+  const at = (hm) => T(`2026-12-28T${hm}:00+09:00`);
+  const t = [['연합뉴스', '[긴급] 트럼프 "쿠바 공습, 완전히 성공적"', '16:10'], ['뉴시스', '[속보] 트럼프 "미군, 쿠바 드론·미사일 겨냥한 정밀 타격 시작"', '16:13'], ['마켓피드', 'TRUMP SAYS U.S. MILITARY AND SOUTHERN COMMAND HAVE LAUNCHED A PRECISION STRIKE AGAINST CUBA ...', '16:13'], ['한국경제', '[속보] 트럼프 "쿠바 공습, 완전히 성공적…군사시설 파괴"', '16:13'], ['CNBC', 'Trump says U.S. launched a ‘precision strike’ against Cuba', '16:18']].map(([o, title, hm]) => ({ o, title, url: null, at: at(hm) }));
+  const stories = [];
+  const run = (hm) => buzzItems({ now: at(hm), titles: t.filter((x) => x.at <= at(hm)), stories, room: 0 });
+  const r = run('16:15');
+  assert.equal(r.length, 1);
+  assert.deepEqual([r[0].tag, r[0].icon, r[0].free], ['긴급', '🚨', true]);
+  assert.match(r[0].title, /쿠바/);
+  assert.equal(run('16:20').length, 0);
+  // 통신사 한 곳의 [긴급]만으로도
+  assert.equal(buzzItems({ now: at('16:12'), titles: t.slice(0, 1), stories: [], room: 0 }).length, 1);
+});
+
+test('상한 때문에 못 보낸 화제는 알렸다고 적지 않는다', () => {
+  const now = T('2026-12-24T02:20:00Z');
+  const t = ['연합뉴스', '이투데이', '매일경제', '서울경제'].map((o, i) => ({ o, title: `은행연합회도 해킹 뚫려 대출모집인 5만9000명 정보 유출 ${i}보`, url: null, at: now - i * M }));
+  const stories = [];
+  assert.equal(buzzItems({ now, titles: t, stories, room: 0 }).length, 0);
+  assert.equal(stories.length, 0);
+  assert.equal(buzzItems({ now, titles: t, stories, room: 1 }).length, 1);
+});
+
+test('큰 사건 낱말: 비유와 회고는 걸리지 않는다', () => {
+  for (const t of ['[속보] 美, 이란 핵시설 공습', '북한, 동해상으로 탄도미사일 발사', '[속보] 日 규모 7.6 강진…쓰나미 경보', 'Russia launches missile attack on Kyiv', 'China declares war on Taiwan']) assert.ok(urgent(t), t);
+  for (const t of ['정부와 전면전 선포한 한은 노조', '반도체 가격 전쟁에 실적 타격', '배달앱 할인 전쟁 돌입 앞둔 업계', '이란, 美 쿠바 공습 규탄', '한미 연합훈련서 미사일 발사 훈련', 'Fed officials strike cautious tone']) assert.ok(!urgent(t), t);
+});
+
+const news = (rows) => rows.map(([title, iso]) => ({ title, at: T(iso), url: 'https://longbridge.com/news/1' }));
+test('급등락 이유: 같은 방향의 까닭이 적힌 기사를 고른다 (2026-12-28 홍콩 실제 제목)', () => {
+  const now = T('2026-12-28T06:05:00Z');
+  const zai = why.pickReason({ now, ch: -12, news: news([['US Strikes Cuba; OpenAI Reportedly Misses Q4 Targets | Daily News Recap', '2026-12-28T05:50:00Z'], ['Z.AI drops 6% as new model priced higher with weaker performance', '2026-12-28T01:35:00Z'], ['Weekly Recap | 2513.HK -16.64%, consensus target above spot', '2026-12-26T05:30:00Z']]) });
+  assert.equal(zai.strong, true);
+  assert.deepEqual(zai.lines, [{ pre: '이유(기사): ', t: 'Z.AI drops 6% as new model priced higher with weaker performance' }]);
+  // DeepZero: 아침에 오른 재료만 있고 내린 까닭은 기사에 없다 → 추정이라고 밝힌다
+  const deep = why.pickReason({ now, ch: -15.8, news: news([['Deepzero falls 6% in Hong Kong trading', '2026-12-28T02:05:00Z'], ['DEEPZERO Once Surges Nearly 14% After Partnering With BytePlus to Launch Overseas Social Media AI Marketing Solution', '2026-12-28T01:47:00Z']]) });
+  assert.equal(deep.strong, false);
+  assert.match(deep.lines[0].t, /BytePlus/);
+  assert.match(deep.lines[1], /^추정: .*되밀린/);
+  assert.equal(why.pickReason({ now, ch: 9, news: news([['Weekly Recap | XUNCE -19.13%', '2026-12-26T05:30:00Z'], ['Xunce climbs 6% as token revenue share tops 30%', '2026-12-24T01:31:00Z']]) }), null);
+});
+
+test('롱브리지 화면과 일본 공시 RSS를 읽는다', () => {
+  const html = '"item":{"@type":"NewsArticle","headline":"DeepZero climbs 6% on TikTok overseas AI marketing launch","about":{"@type":"Corporation","name":"DeepZero","tickerSymbol":"02723"},"url":"https://longbridge.com/news/309826374","datePublished":"2026-12-28T01:34:52.000Z","publisher":{}}';
+  assert.deepEqual(why.parseLongbridge(html), [{ title: 'DeepZero climbs 6% on TikTok overseas AI marketing launch', url: 'https://longbridge.com/news/309826374', at: T('2026-12-28T01:34:52Z') }]);
+  const rss = '<item><title>瑞光:2027年２月期 通期業績予想の修正に関するお知らせ</title><link>https://webapi.yanoshin.jp/rd.php?https://www.release.tdnet.info/inbs/1.pdf</link><pubDate>Mon, 28 Dec 2026 18:15:00 +0900</pubDate></item><item><title>瑞光:役員人事に関するお知らせ</title><link>x</link><pubDate>Mon, 28 Dec 2026 18:20:00 +0900</pubDate></item>';
+  const f = why.pickFiling({ now: T('2026-12-28T10:00:00Z'), filings: why.parseTdnet(rss) });
+  assert.deepEqual(f.lines, [{ pre: '최근 공시(추정 이유): ', t: '2027年２月期 通期業績予想の修正に関するお知らせ' }]);
+  assert.equal(f.url, 'https://www.release.tdnet.info/inbs/1.pdf');
+});
+
+test('기사가 없으면 같은 업종과 시장 전체로 추정하고, 그것도 없으면 지어내지 않는다', () => {
+  const r = { sym: 'A', ch: -9 };
+  assert.match(why.context({ r, sector: '바이오', peers: [{ sym: 'B', name: 'Bio B', ch: -8, sector: '바이오' }], all: [], market: '일본' }), /같은 업종\(바이오\)의 Bio B -8\.0%/);
+  assert.match(why.context({ r, sector: null, peers: [], all: [-3, -2, -2, 1].map((ch) => ({ ch })), market: '홍콩' }), /시장 전체가 함께/);
+  assert.equal(why.context({ r, sector: '바이오', peers: [], all: [{ ch: 0.1 }], market: '일본' }), null);
+});
+
+test('해외 급등주: 이유를 붙이고, 못 찾으면 나중에 찾아서 다시 알린다', async () => {
+  const lb = (rows) => rows.map(([h, d]) => `{"@type":"NewsArticle","headline":"${h}","url":"https://longbridge.com/news/9","datePublished":"${d}"}`).join(',');
+  let rows = [['700', 'Tencent Holdings Limited', '5.5T', '600', '0.1%', '1B']];
+  let articles = '';
+  const http = { text: async (u) => (u.includes('longbridge') ? articles : /\/quote\//.test(u) ? '<a href="/stocks/industry/software-application/">Software - Application</a>' : page(u.includes('hong-kong') ? rows : quiet)) };
+  const sst = {};
+  const run = (iso) => overseas.check({ now: T(iso), sst, http, pause: 0 }).then((r) => r.items.filter((x) => /HK/.test(x.key)));
+  await run('2026-12-28T05:55:00Z');
+  rows = [...rows, ['2723', 'Beijing DeepZero Technology Co., Ltd.', '55B', '60', '-15.8%', '1B']];
+  const a = await run('2026-12-28T06:05:00Z');
+  assert.equal(a.length, 1);
+  assert.match(a[0].lines[1], /아직 못 찾았습니다 \(업종: 소프트웨어\)/);
+  articles = lb([['DeepZero tumbles 16% after early investors sell shares', '2026-12-28T06:10:00.000Z']]);
+  assert.equal((await run('2026-12-28T06:15:00Z')).length, 0);
+  const b = await run('2026-12-28T06:26:00Z');
+  assert.match(b[0].title, /이유를 찾았습니다/);
+  assert.equal(b[0].lines[0].t, 'DeepZero tumbles 16% after early investors sell shares');
+  assert.equal((await run('2026-12-28T06:50:00Z')).length, 0);
+});
+
+test('이유 줄도 번역하고, 가격 급변에는 모아 둔 기사에서 추정 이유를 붙인다', async () => {
+  const x = { title: '홍콩 급등락', lines: ['a', { pre: '이유(기사): ', t: 'Z.AI drops 6%' }] };
+  const ok = await translateItems([x], { json: async () => ({ responseStatus: 200, responseData: { translatedText: '즈푸AI 6% 하락' } }) });
+  assert.deepEqual(ok.ready[0].lines, ['a', '이유(기사): 즈푸AI 6% 하락', '이유는 자동 번역']);
+  assert.equal((await translateItems([x], { json: async () => { throw new Error('막힘'); } })).wait.length, 1);
+  const now = T('2026-12-28T07:30:00Z');
+  const titles = [{ title: '비트코인, 쿠바 공습 소식에 4만8천달러 붕괴', at: now - 5 * M }];
+  assert.match(why.fromPool({ now, names: ['비트코인'], titles }).t, /쿠바/);
+  assert.match(why.fromPool({ now, names: ['금'.repeat(3)], titles, big: [{ t: now - M, title: '쿠바 공습' }] }).pre, /큰 소식/);
+  assert.equal(why.fromPool({ now, names: ['없는이름'], titles }), null);
 });

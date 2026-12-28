@@ -173,7 +173,7 @@ function extras({ now, cfg, sst, first, sent }) {
   const out = [];
   const take = (name, items) => {
     if (first || start) return;
-    sst.day[name] = (sst.day[name] ?? 0) + items.length;
+    sst.day[name] = (sst.day[name] ?? 0) + items.filter((x) => !x.free).length;
     out.push(...items);
   };
   const room = (name, max) => Math.max(0, max - (sst.day[name] ?? 0));
@@ -182,6 +182,8 @@ function extras({ now, cfg, sst, first, sent }) {
   take('theme', themeItems({ now, titles: usable.filter((x) => x.use !== '해외'), told: sst.themeTold, room: room('theme', cfg.themeMax) }));
   take('foreign', foreignItems({ now, titles: usable.filter((x) => x.use !== '테마'), told: sst.themeTold, room: room('foreign', cfg.foreignMax) }));
   take('buzz', buzzItems({ now, titles: sst.all.filter((x) => x.use === '뉴스').map((x) => (start ? { ...x, old: false } : x)), stories: sst.buzz, room: room('buzz', cfg.buzzMax) }));
+  // 가격 급변 알림에 이유로 붙일 최근의 큰 소식
+  sst.big = [...(sst.big ?? []), ...out.filter((x) => x.tag === '긴급' || (x.tag === '화제' && x.free)).map((x) => ({ t: now, title: x.title }))].filter((x) => now - x.t < 3 * HOUR);
   for (const x of sst.all) delete x.isNew;
   return out;
 }

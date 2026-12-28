@@ -21,12 +21,18 @@ export async function translateItems(items, http) {
   const wait = [];
   const done = await Promise.all(
     items.map(async (x) => {
-      if (!x.tr || langOf(x.title) === 'ko') return x;
+      // 줄 가운데 { pre, t }는 t만 옮겨 붙인다(급등락 이유로 찾은 기사 제목)
+      const flat = (l) => (typeof l === 'string' ? l : `${l.pre}${l.t}`);
+      const lines = x.lines ?? [];
+      const title = x.tr && langOf(x.title) !== 'ko';
+      if (!title && !lines.some((l) => typeof l !== 'string' && langOf(l.t) !== 'ko')) return { ...x, lines: lines.map(flat) };
       try {
-        return { ...x, title: await toKorean(x.title, http), lines: [...x.lines, '자동 번역 (원문은 링크)'], tr: false };
+        const t = title ? await toKorean(x.title, http) : x.title;
+        const ls = await Promise.all(lines.map(async (l) => (typeof l === 'string' || langOf(l.t) === 'ko' ? flat(l) : `${l.pre}${await toKorean(l.t, http)}`)));
+        return { ...x, title: t, lines: [...ls, title ? '자동 번역 (원문은 링크)' : '이유는 자동 번역'], tr: false };
       } catch {
         const n = (x.trTries ?? 0) + 1;
-        return n < TRIES ? { ...x, trTries: n, hold: true } : { ...x, lines: [...x.lines, '번역이 되지 않아 원문으로 보냅니다'], tr: false };
+        return n < TRIES ? { ...x, trTries: n, hold: true } : { ...x, lines: [...lines.map(flat), '번역이 되지 않아 원문으로 보냅니다'], tr: false };
       }
     }),
   );
