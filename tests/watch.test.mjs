@@ -8,14 +8,30 @@ const H = 3600000;
 const sig = (P, status = 'ok') => ({ status, targets: { P }, bar: { close_time_kst: '2026-12-21 09:00 KST' } });
 const ch = (pos) => ({
   marginSummary: { accountValue: '200.5' },
-  assetPositions: pos ? [{ position: { coin: 'HYPE', szi: String(pos.szi), entryPx: '67', positionValue: String(pos.pv ?? 95), unrealizedPnl: '0', marginUsed: String(pos.mu ?? 95), leverage: { type: pos.type ?? 'isolated', value: pos.lev ?? 1 }, liquidationPx: '0.5', cumFunding: { sinceOpen: '0.01' } } }] : [],
+  assetPositions: pos ? [{ position: { coin: 'HYPE', szi: String(pos.szi), entryPx: String(pos.entry ?? 67), positionValue: String(pos.pv ?? 95), unrealizedPnl: '0', marginUsed: String(pos.mu ?? 95), leverage: { type: pos.type ?? 'isolated', value: pos.lev ?? 1 }, liquidationPx: '0.5', cumFunding: { sinceOpen: '0.01' } } }] : [],
 });
 
 test('long matches normal signal, no alerts', () => {
   const w = watchStep(null, sig('롱 1배'), readAccount(ch({ szi: 1.4 })), 67, 0);
   assert.equal(w.matches, true);
   assert.equal(w.ok, true);
-  assert.equal(w.hype.effective_leverage, 1);
+  assert.equal(readAccount(ch({ szi: 1.4 })).hype.effective_leverage, 1);
+});
+
+test('the public file has the side and the leverage setting, but no amounts', () => {
+  const keys = ['schema', 'note', 'checked_at', 'checked_at_kst', 'signal_bar_kst', 'signal_target', 'actual', 'matches', 'mismatch_since', 'mismatch_hours', 'hype_mid', 'hype', 'ok', 'alerts', 'alert_changed'];
+  const acct = (more) => readAccount(ch({ szi: 1.4321, entry: 66.6123, pv: 96.17, mu: 95.43, ...more }));
+  const quiet = watchStep(null, sig('롱 1배'), acct(), 67.5, 0);
+  const loud = watchStep(null, sig('롱 1배'), acct({ pv: 296.17, type: 'cross', lev: 3 }), 40, 0); // every alert a long can raise
+  const short = watchStep({ mismatch_since: new Date(0).toISOString() }, sig('현금'), acct({ szi: -1.4321 }), 67.5, 4 * H); // and 4 hours against the signal
+  assert.deepEqual([quiet, loud, short].map((w) => w.alerts.length), [0, 4, 2]);
+  for (const w of [quiet, loud, short]) {
+    assert.deepEqual(Object.keys(w), keys); // a new key fails here on purpose: add it only if it may be public
+    assert.deepEqual(Object.keys(w.hype), ['leverage_type', 'leverage_set']);
+    for (const n of ['1.4321', '66.6123', '96.17', '95.43', '200.5']) assert.ok(!JSON.stringify(w).includes(n), n);
+  }
+  assert.deepEqual(quiet.hype, { leverage_type: 'isolated', leverage_set: 1 });
+  assert.equal(watchStep(null, sig('현금'), readAccount(ch(null)), 67, 0).hype, null);
 });
 
 test('mismatch alerts only after 3 hours and keeps its start time', () => {
