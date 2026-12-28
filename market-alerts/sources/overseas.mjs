@@ -1,7 +1,8 @@
-// 이유를 몰라도 "갑자기 크게 움직인 회사"를 찾는다. 출처: stockanalysis.com 의 시가총액순 목록(robots.txt가 허용하는 화면).
+// "갑자기 크게 움직인 회사"를 찾고, 그 이유를 종목 뉴스와 공시에서 찾아 붙인다. 출처: stockanalysis.com 의 시가총액순 목록(robots.txt가 허용하는 화면).
 // 미국·일본·홍콩 장중에만 10분에 한 번 읽는다. 시세는 늦을 수 있다.
 import { DAY, HOUR, MIN, et, isWeekday, kst } from '../lib/time.mjs';
 import { plain } from '../lib/xml.mjs';
+import { context, lookup } from '../lib/reasons.mjs';
 
 export const id = 'overseas';
 export const label = '해외 급등주';
@@ -38,7 +39,21 @@ const short = (n) => n.replace(/,?\s*(Inc\.?|Corporation|Corp\.?|Co\.,? ?Ltd\.?|
 
 export const due = ({ now, sst }) => now - (sst.at ?? 0) >= 10 * MIN - 20_000 && MARKETS.some((m) => m.open(now));
 
-export async function check({ now, sst, http, force = false }) {
+/** 처음에 이유를 못 찾은 종목은 3시간 동안 다시 찾아보고, 기사가 나오면 한 번 더 알린다 */
+async function followUp({ now, m, st, rows, http, pause, items }) {
+  st.open = (st.open ?? []).filter((o) => now - o.t < 3 * HOUR);
+  const o = st.open.filter((x) => now - (x.tried ?? x.t) >= 20 * MIN - 20_000).sort((a, b) => (a.tried ?? a.t) - (b.tried ?? b.t))[0];
+  if (!o) return;
+  o.tried = now;
+  const r = rows.find((x) => x.sym === o.sym);
+  if (!r) return;
+  const w = await lookup({ now, market: m.code, r, http, pause, withIndustry: false });
+  if (!w.strong || w.lines[0]?.t === o.had) return;
+  st.open = st.open.filter((x) => x !== o);
+  items.push({ key: `why|${m.code}|${o.sym}|${now}`, icon: '🔎', title: `${m.name} ${o.name} ${r.ch > 0 ? '+' : ''}${r.ch.toFixed(1)}% 이유를 찾았습니다`, lines: w.lines, url: w.url, source: '관련 기사', at: now });
+}
+
+export async function check({ now, sst, http, force = false, pause }) {
   sst.m ??= {};
   const items = [];
   const notes = [];
@@ -54,8 +69,9 @@ export async function check({ now, sst, http, force = false }) {
     // 휴장일에는 어제 등락률이 그대로 남아 있다. 어제 마지막 값과 똑같으면 쉰다
     const sig = got[0].slice(0, 60).map((r) => r.ch).join(',');
     if (st.day !== day && st.sig === sig) continue;
-    if (st.day !== day) st.told = {};
+    if (st.day !== day) Object.assign(st, { told: {}, peers: [], open: [] });
     Object.assign(st, { day, sig });
+    await followUp({ now, m, st, rows, http, pause, items });
     const hits = rows
       .filter((r) => passes(r, m.steps) && !(m.code === 'HK' && /^(43\d\d|8\d{4})$/.test(r.sym)))
       .filter((r) => st.told[r.sym] === undefined || (Math.sign(st.told[r.sym]) === Math.sign(r.ch) ? Math.abs(r.ch) >= Math.abs(st.told[r.sym]) * 1.6 : true))
@@ -72,13 +88,27 @@ export async function check({ now, sst, http, force = false }) {
     st.sentAt = now;
     const pct = (x) => `${x > 0 ? '+' : ''}${x.toFixed(1)}%`;
     const top = hits.slice(0, 6);
+    // 이유 찾기: 큰 회사부터 최대 4곳
+    const why = new Map();
+    for (const r of top.slice(0, 4)) why.set(r.sym, await lookup({ now, market: m.code, r, http, pause }));
+    st.peers = [...(st.peers ?? []).filter((p) => !why.has(p.sym)), ...top.map((r) => ({ sym: r.sym, name: short(r.name), ch: r.ch, sector: why.get(r.sym)?.sector ?? null }))].slice(-40);
+    const lines = [];
+    for (const r of top) {
+      lines.push(`${short(r.name)}(${r.sym}) ${pct(r.ch)} · 시총 ${won(r.cap, m.unit)}`);
+      const w = why.get(r.sym);
+      if (!w) continue;
+      const more = w.lines.length ? null : context({ r, sector: w.sector, peers: st.peers, all: rows, market: m.name });
+      lines.push(...w.lines, ...(w.lines.length ? [] : [more ?? `이유를 설명하는 기사나 공시를 아직 못 찾았습니다${w.sector ? ` (업종: ${w.sector})` : ''}. 찾으면 다시 알려 드립니다.`]));
+      if (!w.strong) st.open = [...(st.open ?? []).filter((o) => o.sym !== r.sym), { sym: r.sym, name: short(r.name), ch: r.ch, t: now, had: w.lines.map((l) => l.t).find(Boolean) ?? null }].slice(-10);
+      else st.open = (st.open ?? []).filter((o) => o.sym !== r.sym);
+    }
     items.push({
       key: `${m.code}|${day}|${top.map((r) => r.sym).join(',')}`,
       icon: hits[0].ch > 0 ? '🚀' : '📉',
       title: `${m.name} 급등락: ${top.slice(0, 2).map((r) => `${short(r.name)} ${pct(r.ch)}`).join(', ')}${hits.length > 2 ? ` 외 ${hits.length - 2}곳` : ''}`,
-      lines: [...top.map((r) => `${short(r.name)}(${r.sym}) ${pct(r.ch)} · 시총 ${won(r.cap, m.unit)}`), '이유는 아직 모릅니다. 종목 이름으로 뉴스를 확인하세요.'],
-      url: `https://stockanalysis.com/${m.code === 'US' ? 'stocks/' + top[0].sym.toLowerCase().replace(/\./g, '-') : `quote/${m.code === 'JP' ? 'tyo' : 'hkg'}/${top[0].sym}`}/`,
-      source: 'StockAnalysis',
+      lines,
+      url: why.get(top[0].sym)?.url ?? `https://stockanalysis.com/${m.code === 'US' ? 'stocks/' + top[0].sym.toLowerCase().replace(/\./g, '-') : `quote/${m.code === 'JP' ? 'tyo' : 'hkg'}/${top[0].sym}`}/`,
+      source: why.get(top[0].sym)?.url ? '관련 기사' : 'StockAnalysis',
       at: now,
     });
   }
