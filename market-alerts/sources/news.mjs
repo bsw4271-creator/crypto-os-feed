@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { HOUR, MIN, kst } from '../lib/time.mjs';
 import { parseFeed } from '../lib/xml.mjs';
 import { isChannel, parseChannel, splitPosts, unbracket } from '../lib/channel.mjs';
-import { buzzItems, foreignItems, themeItems, wordsOf } from '../lib/themes.mjs';
+import { buzzItems, foreignItems, policyItems, themeItems, wordsOf } from '../lib/themes.mjs';
 
 export const id = 'news';
 export const label = '뉴스';
@@ -178,12 +178,13 @@ function extras({ now, cfg, sst, first, sent }) {
   };
   const room = (name, max) => Math.max(0, max - (sst.day[name] ?? 0));
   for (const x of sent) sst.buzz.push({ t: now, w: wordsOf(x.title) });
-  const usable = fresh.filter((x) => !x.old || start);
+  const usable = fresh.filter((x) => (!x.old || start) && x.use !== '정책'); // 정책 전용 채널은 남의 속보를 옮긴 것이라 다른 규칙에서 한 매체로 세지 않는다
   take('theme', themeItems({ now, titles: usable.filter((x) => x.use !== '해외'), told: sst.themeTold, room: room('theme', cfg.themeMax) }));
   take('foreign', foreignItems({ now, titles: usable.filter((x) => x.use !== '테마'), told: sst.themeTold, room: room('foreign', cfg.foreignMax) }));
+  take('policy', policyItems({ now, titles: sst.all.filter((x) => x.use === '뉴스' || x.use === '정책'), stories: sst.buzz, room: room('policy', cfg.policyMax) }));
   take('buzz', buzzItems({ now, titles: sst.all.filter((x) => x.use === '뉴스').map((x) => (start ? { ...x, old: false } : x)), stories: sst.buzz, room: room('buzz', cfg.buzzMax) }));
   // 상한에 닿으면 조용히 버리지 않고 하루에 한 번 알린다
-  for (const [name, max, ko] of [['theme', cfg.themeMax, '테마·급등주'], ['foreign', cfg.foreignMax, '해외 특징주'], ['buzz', cfg.buzzMax, '화제']])
+  for (const [name, max, ko] of [['policy', cfg.policyMax, '정책'], ['theme', cfg.themeMax, '테마·급등주'], ['foreign', cfg.foreignMax, '해외 특징주'], ['buzz', cfg.buzzMax, '화제']])
     if (max > 0 && !first && !start && (sst.day[name] ?? 0) >= max && !sst.day[`${name}Full`]) {
       sst.day[`${name}Full`] = true;
       out.push({ key: `full|${name}|${sst.day.ymd}`, icon: 'ℹ️', title: `오늘 ${ko} 알림이 하루 상한 ${max}건에 닿았습니다`, lines: [name === 'buzz' ? '큰 사건은 계속 보내고, 나머지 화제는 자정 뒤에 다시 보냅니다.' : '자정 뒤에 다시 보냅니다.'], url: null, source: '속보 봇', at: now, tag: '봇점검' });
@@ -213,7 +214,7 @@ export async function check({ now, cfg, sst, http }) {
       sst.feedAt[f.url] = now;
       try {
         const body = await http.changed(f.url, (sst.memo[f.url] ??= {}), { timeout: 12_000, tries: 1 });
-        const list = body === null ? [] : isChannel(f.url) ? splitPosts(parseChannel(body)).map((x) => ({ ...x, title: unbracket(x.title) })) : parseFeed(body, { utc: f.utc }).items;
+        const list = body === null ? [] : isChannel(f.url) ? splitPosts(parseChannel(body)).filter((x) => !f.head || x.title.startsWith(f.head)).map((x) => ({ ...x, title: unbracket(f.head ? x.title.slice(f.head.length).trim() : x.title) })) : parseFeed(body, { utc: f.utc }).items;
         read++;
         const old = !sst.known.includes(f.url);
         if (old) sst.known.push(f.url);

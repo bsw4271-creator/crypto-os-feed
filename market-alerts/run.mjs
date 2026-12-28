@@ -20,10 +20,11 @@ import * as whales from './sources/whales.mjs';
 import * as stables from './sources/stables.mjs';
 import * as filings from './sources/filings.mjs';
 import * as overseas from './sources/overseas.mjs';
+import * as fedreg from './sources/fedreg.mjs';
 import { translateItems } from './lib/translate.mjs';
 import { fromPool } from './lib/reasons.mjs';
 
-export const SOURCES = [auctions, macro, stables, prices, news, overseas, dart, filings, listings, whales];
+export const SOURCES = [auctions, macro, stables, prices, fedreg, news, overseas, dart, filings, listings, whales];
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** 새 상태. 저장 파일이 없거나 깨졌으면 처음부터(지난 소식을 쏟아내지 않고 기준선만 잡는다). */
@@ -129,7 +130,16 @@ export async function tick({ cfg, st, http, send, clock = Date.now, sleep = (ms)
       const why = fromPool({ now, names: x.names, titles: st.src.news?.all ?? [], big: st.src.news?.big ?? [] });
       if (why) x.lines = [...(x.lines ?? []), why];
     }
-  const { ready, wait } = await translateItems([...(st.untranslated ?? []), ...items], http);
+  // 관보 원본과 속보 채널이 같은 일을 알리면 한 번만 보낸다
+  const recent = (list) => (list ?? []).filter((x) => now - x.t < 6 * 3_600_000);
+  st.fed = recent(st.fed);
+  st.pol = recent(st.pol);
+  const has = (title, names) => names.some((a) => title.toLowerCase().includes(a));
+  const fresh = items.filter((x) => !(x.src === 'fedreg' && x.who?.length && st.pol.some((p) => has(p.title, x.who))));
+  st.fed.push(...fresh.filter((x) => x.src === 'fedreg' && x.aliases?.length).map((x) => ({ t: now, a: x.aliases })));
+  const once = fresh.filter((x) => !(x.src === 'news' && x.tag === '정책' && st.fed.some((f) => has(x.title, f.a))));
+  st.pol.push(...once.filter((x) => x.src === 'news' && x.tag === '정책').map((x) => ({ t: now, title: x.title })));
+  const { ready, wait } = await translateItems([...(st.untranslated ?? []), ...once], http);
   st.untranslated = wait;
   if (wait.length) log(`[번역] ${wait.length}건은 다음 실행에서 다시 옮긴 뒤 보냄`);
   const out = [...extra, ...ready, ...healthItems({ now, cfg, st }), ...weeklyItem({ now, cfg, st })];
