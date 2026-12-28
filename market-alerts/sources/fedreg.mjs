@@ -26,8 +26,8 @@ export function judge(d) {
 
 /** 1260H 공고 본문에서 회사 이름을 뽑는다 */
 export function companies(text) {
-  const x = String(text).replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
-  const part = /(?:supplementary grounds|in accordance with section 1260H)\s*:\s*([\s\S]{3,3000}?)(?:The entit(?:y|ies) (?:delisted|listed)|Any correspondence|Dated:)/i.exec(x)?.[1] ?? '';
+  const x = String(text).replace(/<bullet>/g, '•').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  const part = /(?:supplementary grounds|in accordance with section 1260H)\s*:\s*([\s\S]{3,3000}?)(?:The entit(?:y|ies) (?:delisted|listed)|Any correspondence|Dated:)/i.exec(x)?.[1]?.replace(/The (?:Deputy )?Secretary of Defense has determined[^•]*/g, ' ') ?? ''; // 까닭에 적힌 판례의 회사 이름(Hesai v. …)은 뺀다
   return [...new Set([...part.matchAll(/([A-Z][\w.,&'’\- ]{2,80}?(?:Inc\.|Ltd\.|Limited|Corporation|Corp\.|Group|Company))\s*(?:\(([A-Za-z0-9 .\-]{2,20})\))?/g)].map((m) => (m[2] && m[2].length < m[1].length ? m[2] : m[1]).trim()))].slice(0, 8);
 }
 // 속보 채널의 우리말·영어 제목과 같은 회사인지 맞춰 볼 이름

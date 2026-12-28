@@ -14,7 +14,7 @@ const M = 60_000;
 const WIRE = 'US REMOVES CHANGXIN MEMORY TECHNOLOGIES FROM CHINA 1260H LIST.';
 const HUB = '미국, 창신메모리테크놀로지스를 중국 1260H 목록에서 제외.';
 const DOC = { title: 'Removal of Designated Chinese Military Company ', document_number: '2026-26493', type: 'Notice', agency_names: ['Defense Department'], filed_at: '2026-12-28T08:45:00.000-05:00', html_url: 'https://www.federalregister.gov/public-inspection/2026-26493/removal-of-designated-chinese-military-company', raw_text_url: 'https://www.federalregister.gov/public-inspection/raw_text/202/626/493.txt' };
-const BODY = 'has decided to delist the following entity from the list of “Chinese military companies” in accordance with section 1260H, without prejudice to relisting the entity on additional or supplementary grounds: ChangXin Memory Technologies, Inc. (CXMT) • The Deputy Secretary of Defense has determined that CXMT should be removed from the most recent Section 1260H List. The entity delisted from the list of “Chinese military companies” is also identified in Mandarin.';
+const BODY = 'has decided to delist the following entity from the list of “Chinese military companies” in accordance with section 1260H, without prejudice to relisting the entity on additional or supplementary grounds: ChangXin Memory Technologies, Inc. (CXMT) • The Deputy Secretary of Defense has determined that CXMT should be removed from the most recent Section 1260H List that was announced in the Federal Register on June 10, 2026, in compliance with the August 18, 2026, decision issued by the United States Court of Appeals for the District of Columbia Circuit in Hesai Technology Co., Ltd. v. Department of Defense. The entity delisted from the list of “Chinese military companies” is also identified in Mandarin.';
 
 test('정부가 한 조치만 고르고 발언·전망·시황은 뺀다', () => {
   for (const t of [WIRE, HUB, 'TRUMP IMPOSES 100% TARIFF ON U.S. ANTHRACITE COAL IMPORTS', 'HOUSE PASSES AI CHIP EXPORT CONTROLS BILL, SENDING IT TO TRUMP', 'CONGO LIFTS TEMPORARY EXPORT RESTRICTIONS FOR SOME COPPER FIRMS – BBG', '중국, 핵심 연료전지 부품 수입 관세 인하 계획 - 신화통신 보도', '[속보] 美재무 "중국과 무역휴전 내년 7월10일까지 6개월 연장합의"']) assert.equal(isPolicy(t), true, t);
@@ -73,6 +73,8 @@ test('관보: 처음에는 기준선만, 새 문서는 회사 이름을 본문�
   const { items } = await fedreg.check({ now: now + 6 * M, sst, http });
   assert.deepEqual(items.map((x) => x.title), ["창신메모리(CXMT), 미 국방부 '중국 군사기업' 명단(1260H)에서 제외"]);
   assert.match(items[0].lines.join(' '), /중국 D램 업체/);
+  assert.doesNotMatch(items[0].lines.join(' '), /Hesai/); // 까닭에 적힌 판례 이름
+  assert.deepEqual(fedreg.companies(BODY.replace('(CXMT) •', '(CXMT) • Yangtze Memory Technologies Co., Ltd. (YMTC) •')), ['CXMT', 'YMTC']);
   assert.equal((await fedreg.check({ now: now + 12 * M, sst, http })).items.length, 0);
   // 본문을 못 읽어도 소식은 보낸다
   results = [...results, { ...DOC, document_number: 'x' }];
