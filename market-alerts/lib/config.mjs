@@ -10,6 +10,7 @@ export const SOURCE_IDS = {
   가격급변: 'prices',
   거래소공지: 'listings',
   고래입금: 'whales',
+  미국관보: 'fedreg',
   전종목공시: 'filings',
   해외급등주: 'overseas',
   스테이블코인: 'stables',
@@ -68,6 +69,7 @@ export function parseConfig(text) {
   };
   const themeMax = max('테마급등주하루최대', 15);
   const foreignMax = max('해외특징주하루최대', 8);
+  const policyMax = max('정책하루최대', 20);
   const buzzMax = max('화제하루최대', 10);
   const stable = j['스테이블코인_기준'] ?? 1;
   need(typeof stable === 'number' && stable >= 0.3 && stable <= 20, '"스테이블코인_기준"은 0.3에서 20 사이 숫자(%)여야 해요');
@@ -88,7 +90,7 @@ export function parseConfig(text) {
       return { code, id: xyz ? `xyz:${code}` : code, th: v, xyz };
     });
   const prices = [...th('가격급변_코인', false), ...th('가격급변_주식_지수_원자재', true)];
-  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, years: new Set(years), dart, prices };
+  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, policyMax, years: new Set(years), dart, prices };
 }
 
 export function parseNews(text) {
@@ -102,8 +104,8 @@ export function parseNews(text) {
     const every = f['간격'] ?? 10;
     need(Number.isInteger(every) && every >= 5, `"매체"의 ${f['이름']} 간격은 5 이상의 정수(분)여야 해요`);
     const use = f['쓰임'] ?? '뉴스';
-    need(['뉴스', '테마', '해외'].includes(use), `"매체"의 ${f['이름']} 쓰임은 뉴스, 테마, 해외 가운데 하나여야 해요`);
-    return { outlet: f['이름'], url: f['주소'], coin: f['코인'] === true, every, use, utc: f['표준시'] === true };
+    need(['뉴스', '테마', '해외', '정책'].includes(use), `"매체"의 ${f['이름']} 쓰임은 뉴스, 테마, 해외, 정책 가운데 하나여야 해요`);
+    return { outlet: f['이름'], url: f['주소'], coin: f['코인'] === true, every, use, utc: f['표준시'] === true, head: f['머리말'] ?? null };
   });
   need(isMap(j['대상']), '"대상" 묶음이 없어요');
   const targets = [];

@@ -33,6 +33,7 @@ function world() {
     [/TA_WS\/securities\/auctioned\?format=json&type/, TWENTY],
     [/fredgraph/, (u) => `observation_date,${/id=(\w+)/.exec(u)[1]}\n2026-11-01,100\n`],
     [/press_all/, rss('FRB', [])],
+    [/federalregister\.gov/, { count: 0, results: [] }],
     [/api\.hyperliquid\.xyz/, (u, init) => {
       const dex = JSON.parse(init.body).dex;
       const list = dex ? codes.xyz : codes.main;

@@ -1,6 +1,7 @@
 // 낱말을 미리 정해 두지 않고 찾는 두 가지: 테마·급등주 제목, 여러 매체가 한꺼번에 쓰기 시작한 일.
 // 2026-12-23 "실험용 원숭이" 관련주처럼 목록에 없던 주제를 놓친 뒤에 더했다.
 import { HOUR } from './time.mjs';
+import { gloss } from './glossary.mjs';
 
 const clean = (t) => t.replace(/^[^\p{L}\p{N}[("'“‘$]+/u, '').replace(/^(\[[^\]]{1,16}\]\s*)+/, '').replace(/…$|\.\.\.$/, '').trim();
 
@@ -63,7 +64,7 @@ const DULL_EN = /\b(stocks? (rise|fall|gain|set|open|close|end|mixed|slip|climb|
 const josa = (w) => w.replace(/(으로|에서|에게|까지|부터|이라|라며|라고|에는|에도|하며|이며|들은|들이|들의|은|는|이|가|을|를|의|에|로|과|와|도|만)$/, (m) => (w.length - m.length >= 2 ? '' : m));
 
 // 영어와 한국어 기사가 같은 일을 다루면 한 이야기로 묶기 위한 짧은 낱말표
-const LEX = { trump: '트럼프', nvidia: '엔비디아', truce: '휴전', ceasefire: '휴전', trade: '무역', chip: '반도체', chips: '반도체', semiconductor: '반도체', semiconductors: '반도체', bill: '법안', export: '수출', exports: '수출', tariff: '관세', tariffs: '관세', fed: '연준', spacex: '스페이스x', openai: '오픈ai', anthropic: '앤트로픽', iran: '이란', israel: '이스라엘', russia: '러시아', ukraine: '우크라이나', toyota: '도요타', 토요타: '도요타', nissan: '닛산', honda: '혼다', micron: '마이크론', hynix: '하이닉스', sk하이닉스: '하이닉스', samsung: '삼성전자', extend: '연장', extends: '연장', extended: '연장', extension: '연장', inflation: '물가', rate: '금리', rates: '금리', tesla: '테슬라', apple: '애플', google: '구글', alphabet: '구글', meta: '메타', amazon: '아마존', microsoft: '마이크로소프트', rare: '희토류', earths: '희토류', merger: '합병', acquire: '인수', acquires: '인수', acquisition: '인수', sanctions: '제재', hack: '해킹', hacked: '해킹', bankruptcy: '파산', oil: '유가', cuba: '쿠바', cuban: '쿠바', strike: '공습', strikes: '공습', airstrikes: '공습', taiwan: '대만', venezuela: '베네수엘라', missile: '미사일', missiles: '미사일', drone: '드론', drones: '드론', hormuz: '호르무즈', bitcoin: '비트코인', asml: 'asml', 미중: null, 대중: null };
+const LEX = { trump: '트럼프', nvidia: '엔비디아', truce: '휴전', ceasefire: '휴전', trade: '무역', chip: '반도체', chips: '반도체', semiconductor: '반도체', semiconductors: '반도체', bill: '법안', export: '수출', exports: '수출', tariff: '관세', tariffs: '관세', fed: '연준', spacex: '스페이스x', openai: '오픈ai', anthropic: '앤트로픽', iran: '이란', israel: '이스라엘', russia: '러시아', ukraine: '우크라이나', toyota: '도요타', 토요타: '도요타', nissan: '닛산', honda: '혼다', micron: '마이크론', hynix: '하이닉스', sk하이닉스: '하이닉스', samsung: '삼성전자', extend: '연장', extends: '연장', extended: '연장', extension: '연장', inflation: '물가', rate: '금리', rates: '금리', tesla: '테슬라', apple: '애플', google: '구글', alphabet: '구글', meta: '메타', amazon: '아마존', microsoft: '마이크로소프트', rare: '희토류', earths: '희토류', merger: '합병', acquire: '인수', acquires: '인수', acquisition: '인수', sanctions: '제재', hack: '해킹', hacked: '해킹', bankruptcy: '파산', oil: '유가', '1260h': '1260h', china: '중국', chinese: '중국', import: '수입', imports: '수입', lower: '인하', lowers: '인하', fuel: '연료', sign: '서명', bans: '금지', ban: '금지', changxin: '창신메모리', cxmt: '창신메모리', 창신메모리테크놀로지스: '창신메모리', memory: null, technologies: null, list: null, 목록: null, 명단: null, removes: '제외', removed: '제외', remove: '제외', imposes: '부과', impose: '부과', imposed: '부과', signs: '서명', approves: '승인', cuba: '쿠바', cuban: '쿠바', strike: '공습', strikes: '공습', airstrikes: '공습', taiwan: '대만', venezuela: '베네수엘라', missile: '미사일', missiles: '미사일', drone: '드론', drones: '드론', hormuz: '호르무즈', bitcoin: '비트코인', asml: 'asml', 미중: null, 대중: null };
 const canon = (w) => (Object.hasOwn(LEX, w) ? LEX[w] : w);
 
 // 하루 상한과 상관없이 바로 알릴 큰 사건. "가격 전쟁", "실적 타격" 같은 비유는 걸리지 않게 말을 좁힌다.
@@ -81,6 +82,35 @@ export const shared = (a, b) => a.filter((x) => b.some((y) => near(x, y))).lengt
 
 /** 알릴 때마다 stories에 남겨, 같은 일을 다른 규칙이 또 알리지 않게 한다 */
 export const knownStory = (stories, w, now) => stories.some((s) => now - s.t < 24 * HOUR && (shared(w, s.w) >= 3 || (s.w.length <= 4 && shared(w, s.w) >= 2)));
+
+/* ---------- 정부 조치 속보: 한 곳만 써도 ---------- */
+// 명단·관세·수출통제·제재처럼 이미 "한" 조치만. 검토, 우려, 요구 같은 말은 뺀다.
+const POLICY_KO = /1260H|블랙리스트|엔티티 ?리스트|(?:수출|수입|투자|판매) ?(?:통제|제한|금지|규제|허가)|거래 ?제한 ?명단|제재 ?(?:명단|대상|해제|부과)|관세|군사기업|반도체 ?(?:법안|수출)|무역 ?휴전|가상자산 ?법안|비트코인 ?(?:비축|준비금)/;
+const DID_KO = /제외|추가|등재|지정|해제|부과|승인|통과|가결|부결|발효|서명|금지|허용|철회|유예|연장|인상|인하|면제|폐지|중단/;
+const NOT_KO = /전망|검토|가능성|우려|촉구|비판|경고|시사|요구|반발|우회|밀수|논의|협의|추진|주장|보도자료|때문|대응|하락|상승|급등|급락|강세|약세|특징주|수혜|만에|왜|\?/;
+const POLICY_EN = /1260H|entity list|blacklist|unverified list|export (?:control|curb|licen[cs]e|ban|restriction|privilege)s?|import ban|tariffs?|sanctions (?:on|against|list|relief)|military compan|chip (?:bill|export|sale)s?|trade truce|crypto (?:bill|reserve)|bitcoin reserve|investment ban/i;
+const DID_EN = /\b(?:removes?|removed|adds?|added|bans?|banned|blocks?|approves?|approved|lifts?|lifted|imposes?|imposed|extends?|extended|suspends?|suspended|signs?|signed|passes|passed|revokes?|restricts?|designates?|blacklists?|exempts?|rejects?|vetoes?|repeals?|raises?|lowers?|cuts?|delists?|won['’]t sign)\b/i;
+const NOT_EN = /\b(?:may|might|could|would|consider\w*|weigh\w*|urges?|mulls?|warns?|threat\w*|seeks?|concern\w*|worr\w*|fears?|if|regrets?|lobby\w*|not yet|set to|on track|expected|asks?|smuggl\w*|calls? for|after|as|amid|digest|pinned|stocks?|shares?|futures|disrupt|opposes?|penalties)\b|\?/i;
+const RELAY = new Set(['마켓피드', '파이낸셜주스', '스톡허브', '미국주식 인사이더']);
+
+export function isPolicy(t) {
+  return /[가-힣]/.test(t) ? POLICY_KO.test(t) && DID_KO.test(t) && !NOT_KO.test(t) : POLICY_EN.test(t) && DID_EN.test(t) && !NOT_EN.test(t);
+}
+
+export function policyItems({ now, titles, stories, room }) {
+  const items = [];
+  const list = titles.filter((x) => now - x.at < WIN && !x.old && (RELAY.has(x.o) || /[[(](?:속보|긴급)[\])]/.test(x.title)) && isPolicy(x.title));
+  // 같은 소식이면 우리말 제목을 쓴다
+  for (const x of list.sort((a, b) => (/[가-힣]/.test(b.title) ? 1 : 0) - (/[가-힣]/.test(a.title) ? 1 : 0) || a.at - b.at)) {
+    const w = wordsOf(x.title);
+    if (w.length < 2 || knownStory(stories, w, now) || stories.some((s) => s.policy && now - s.t < 6 * HOUR && shared(w, s.w) >= 2)) continue;
+    if (items.length >= room) continue;
+    stories.push({ t: now, w, policy: true });
+    const n = new Set(titles.filter((y) => y.use !== '정책' && now - y.at < WIN && shared(wordsOf(y.title), w) >= 2).map((y) => y.o)).size;
+    items.push({ key: `policy|${x.title.slice(0, 90)}`, icon: '🏛', title: x.title.replace(/\s*\|\s*FJ$/, ''), lines: [n > 1 ? `정부 조치 속보 · 매체 ${n}곳` : '정부 조치 속보 · 아직 한 곳 보도', ...gloss(x.title)], url: x.url, source: x.o, at: x.at, tag: '정책', tr: true });
+  }
+  return items;
+}
 
 /** 3시간 안에 서로 다른 매체 여러 곳이 같은 일을 쓰면 알린다. 국내 4곳([속보]가 있으면 3곳), 영어 3곳. */
 export function buzzItems({ now, titles, stories, room }) {
