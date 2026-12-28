@@ -182,6 +182,12 @@ function extras({ now, cfg, sst, first, sent }) {
   take('theme', themeItems({ now, titles: usable.filter((x) => x.use !== '해외'), told: sst.themeTold, room: room('theme', cfg.themeMax) }));
   take('foreign', foreignItems({ now, titles: usable.filter((x) => x.use !== '테마'), told: sst.themeTold, room: room('foreign', cfg.foreignMax) }));
   take('buzz', buzzItems({ now, titles: sst.all.filter((x) => x.use === '뉴스').map((x) => (start ? { ...x, old: false } : x)), stories: sst.buzz, room: room('buzz', cfg.buzzMax) }));
+  // 상한에 닿으면 조용히 버리지 않고 하루에 한 번 알린다
+  for (const [name, max, ko] of [['theme', cfg.themeMax, '테마·급등주'], ['foreign', cfg.foreignMax, '해외 특징주'], ['buzz', cfg.buzzMax, '화제']])
+    if (max > 0 && !first && !start && (sst.day[name] ?? 0) >= max && !sst.day[`${name}Full`]) {
+      sst.day[`${name}Full`] = true;
+      out.push({ key: `full|${name}|${sst.day.ymd}`, icon: 'ℹ️', title: `오늘 ${ko} 알림이 하루 상한 ${max}건에 닿았습니다`, lines: [name === 'buzz' ? '큰 사건은 계속 보내고, 나머지 화제는 자정 뒤에 다시 보냅니다.' : '자정 뒤에 다시 보냅니다.'], url: null, source: '속보 봇', at: now, tag: '봇점검' });
+    }
   // 가격 급변 알림에 이유로 붙일 최근의 큰 소식
   sst.big = [...(sst.big ?? []), ...out.filter((x) => x.tag === '긴급' || (x.tag === '화제' && x.free)).map((x) => ({ t: now, title: x.title }))].filter((x) => now - x.t < 3 * HOUR);
   for (const x of sst.all) delete x.isNew;

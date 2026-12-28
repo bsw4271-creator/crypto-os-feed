@@ -9,6 +9,9 @@ import { parseDate } from '../lib/xml.mjs';
 import { translateItems } from '../lib/translate.mjs';
 import * as filings from '../sources/filings.mjs';
 import * as overseas from '../sources/overseas.mjs';
+import { readFileSync } from 'node:fs';
+import { parseConfig, parseNews } from '../lib/config.mjs';
+import * as newsSource from '../sources/news.mjs';
 import { channel } from './helpers.mjs';
 
 const T = Date.parse;
@@ -235,4 +238,21 @@ test('이유 줄도 번역하고, 가격 급변에는 모아 둔 기사에서 �
   assert.match(why.fromPool({ now, names: ['비트코인'], titles }).t, /쿠바/);
   assert.match(why.fromPool({ now, names: ['금'.repeat(3)], titles, big: [{ t: now - M, title: '쿠바 공습' }] }).pre, /큰 소식/);
   assert.equal(why.fromPool({ now, names: ['없는이름'], titles }), null);
+});
+
+test('하루 상한에 닿으면 조용히 버리지 않고 한 번 알린다', async () => {
+  const cfg = parseConfig(readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
+  const url = 'https://t.me/s/characteristicstock';
+  cfg.news = { ...parseNews(readFileSync(new URL('../news.json', import.meta.url), 'utf8')), feeds: [{ outlet: '특징주 채널', url, every: 5, coin: false, use: '테마' }] };
+  cfg.themeMax = 1;
+  const now = T('2026-12-28T01:00:00Z');
+  let posts = [[1, now - 20 * M, '옛 글']];
+  const http = { changed: async () => channel('characteristicstock', posts) };
+  const sst = {};
+  const run = (m) => newsSource.check({ now: now + m * M, cfg, sst, http }).then((r) => r.items.map((x) => x.title));
+  await run(0);
+  posts = [...posts, [2, now + 4 * M, '[특징주] 희토류株 급등'], [3, now + 4 * M, '[특징주] 양자암호株 급등']];
+  assert.deepEqual(await run(5), ['희토류株 급등', '오늘 테마·급등주 알림이 하루 상한 1건에 닿았습니다']);
+  posts = [...posts, [4, now + 9 * M, '[특징주] 방산株 급등']];
+  assert.deepEqual(await run(10), []);
 });
