@@ -38,7 +38,7 @@ test('속보 채널 한 곳이면 바로, 우리말 제목으로 한 번만 (202
   assert.equal(s.length, 0);
 });
 
-test('스톡허브는 [StockHub 해외속보]만 읽고, 다른 규칙에서 한 매체로 세지 않는다', async () => {
+test('스톡허브: 머리말 글은 정책에, 다른 매체를 옮긴 글은 기업 사고에만 쓴다', async () => {
   const cfg = parseConfig(readFileSync(new URL('../config.json', import.meta.url), 'utf8'));
   const all = parseNews(readFileSync(new URL('../news.json', import.meta.url), 'utf8'));
   cfg.news = { ...all, feeds: all.feeds.filter((f) => f.outlet === '스톡허브') };
@@ -50,7 +50,7 @@ test('스톡허브는 [StockHub 해외속보]만 읽고, 다른 규칙에서 한
   posts = [...posts, [2, now + 4 * M, `[StockHub 해외속보] ${HUB}`], [3, now + 4 * M, '[연합뉴스] 美, 철강 관세 인상 승인']];
   const r = await newsSource.check({ now: now + 5 * M, cfg, sst, http });
   assert.deepEqual(r.items.map((x) => [x.title, x.tag]), [[HUB, '정책']]);
-  assert.ok(!sst.all.some((x) => /철강/.test(x.title)));
+  assert.equal(sst.all.find((x) => /철강/.test(x.title)).use, '기업');
 });
 
 test('관보: 시장에 닿는 문서만 고른다', () => {

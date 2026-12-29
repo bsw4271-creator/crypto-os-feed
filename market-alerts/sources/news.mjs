@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { HOUR, MIN, kst } from '../lib/time.mjs';
 import { parseFeed } from '../lib/xml.mjs';
 import { isChannel, parseChannel, splitPosts, unbracket } from '../lib/channel.mjs';
+import { firmEvent, firmItems, firmList } from '../lib/firms.mjs';
 import { buzzItems, foreignItems, policyItems, themeItems, wordsOf } from '../lib/themes.mjs';
 
 export const id = 'news';
@@ -162,6 +163,16 @@ export function pick({ now, cand, told, rules, room, coinRoom = room, stories = 
   return items;
 }
 
+// 기업 속보의 사건 이름 → news.json의 사건 이름. 같은 일을 두 규칙이 알리지 않게 맞춘다
+const SAME = { '해킹·유출': '해킹', '리콜·결함': '리콜·생산중단', '생산·서비스 중단': '리콜·생산중단', '수사·제재·소송': '수사·제재', '실적 전망 변경': '실적', '신용등급·부도': '신용등급' };
+
+/** 머리말이 정해진 채널(스톡허브): 그 머리말 글은 정책·기업에, "[연합뉴스]"처럼 다른 매체를 옮긴 글은 기업에만 쓴다 */
+export function relayed(x, f) {
+  if (!f.head) return x;
+  if (x.title.startsWith(f.head)) return { ...x, title: x.title.slice(f.head.length).trim() };
+  return { ...x, title: x.title.replace(/^\[(?!속보|긴급|단독)[^\]]{1,30}\]\s*/, '').replace(/ +(?=,|(?:도|는|은|를|을|의|와|과) )/g, '').trim(), use: '기업' };
+}
+
 /** 낱말 목록 없이 찾는 것들: 테마·급등주, 해외 특징주, 여러 매체가 함께 쓰는 일 */
 function extras({ now, cfg, sst, first, sent }) {
   sst.all = sst.all.filter((x) => now - x.at <= KEEP);
@@ -178,13 +189,25 @@ function extras({ now, cfg, sst, first, sent }) {
   };
   const room = (name, max) => Math.max(0, max - (sst.day[name] ?? 0));
   for (const x of sent) sst.buzz.push({ t: now, w: wordsOf(x.title) });
-  const usable = fresh.filter((x) => (!x.old || start) && x.use !== '정책'); // 정책 전용 채널은 남의 속보를 옮긴 것이라 다른 규칙에서 한 매체로 세지 않는다
+  const usable = fresh.filter((x) => (!x.old || start) && x.use !== '정책' && x.use !== '기업'); // 정책 전용 채널은 남의 속보를 옮긴 것이라 다른 규칙에서 한 매체로 세지 않는다
   take('theme', themeItems({ now, titles: usable.filter((x) => x.use !== '해외'), told: sst.themeTold, room: room('theme', cfg.themeMax) }));
   take('foreign', foreignItems({ now, titles: usable.filter((x) => x.use !== '테마'), told: sst.themeTold, room: room('foreign', cfg.foreignMax) }));
   take('policy', policyItems({ now, titles: sst.all.filter((x) => x.use === '뉴스' || x.use === '정책'), stories: sst.buzz, room: room('policy', cfg.policyMax) }));
-  take('buzz', buzzItems({ now, titles: sst.all.filter((x) => x.use === '뉴스').map((x) => (start ? { ...x, old: false } : x)), stories: sst.buzz, room: room('buzz', cfg.buzzMax) }));
+  // 기업 사고 속보. 처음 켠 실행에서는 지난 제목을 기준선으로만 삼는다
+  const firms = firmList(cfg.news.targets);
+  const coinish = (x) => /코인|가상자산|거래소|crypto|exchange|bitcoin|ether/i.test(x.title) || cfg.news.targets.some((g) => g.group === '거래소' && g.name === x.e?.firm);
+  const known = (x) => now - (sst.told[`${x.e.firm}|${SAME[x.e.event] ?? x.e.event}`] ?? 0) < COOL || (coinish(x) && sst.stories.some((s) => sameStory(s.w, tokens(x.title))));
+  const firm = firmItems({ now, titles: sst.all.filter((x) => x.use !== '테마' && x.use !== '해외'), stories: sst.buzz, firms, room: room('firm', cfg.firmMax), known });
+  for (const x of firm) {
+    if (x.firm) sst.told[`${x.firm}|${SAME[x.event] ?? x.event}`] = now;
+    if (x.event === '해킹·유출' && coinish({ title: x.from, e: x })) sst.stories.push({ t: now, w: tokens(x.from) });
+  }
+  if (sst.firmOn) take('firm', firm);
+  sst.firmOn = true;
+  const dup = (t) => { const e = firmEvent(t, firms, { loose: true }); return Boolean(e?.k) && sst.buzz.some((s) => s.k === e.k && now - s.t < COOL); };
+  take('buzz', buzzItems({ now, titles: sst.all.filter((x) => x.use === '뉴스').map((x) => (start ? { ...x, old: false } : x)), stories: sst.buzz, room: room('buzz', cfg.buzzMax), dup }));
   // 상한에 닿으면 조용히 버리지 않고 하루에 한 번 알린다
-  for (const [name, max, ko] of [['policy', cfg.policyMax, '정책'], ['theme', cfg.themeMax, '테마·급등주'], ['foreign', cfg.foreignMax, '해외 특징주'], ['buzz', cfg.buzzMax, '화제']])
+  for (const [name, max, ko] of [['policy', cfg.policyMax, '정책'], ['firm', cfg.firmMax, '기업'], ['theme', cfg.themeMax, '테마·급등주'], ['foreign', cfg.foreignMax, '해외 특징주'], ['buzz', cfg.buzzMax, '화제']])
     if (max > 0 && !first && !start && (sst.day[name] ?? 0) >= max && !sst.day[`${name}Full`]) {
       sst.day[`${name}Full`] = true;
       out.push({ key: `full|${name}|${sst.day.ymd}`, icon: 'ℹ️', title: `오늘 ${ko} 알림이 하루 상한 ${max}건에 닿았습니다`, lines: [name === 'buzz' ? '큰 사건은 계속 보내고, 나머지 화제는 자정 뒤에 다시 보냅니다.' : '자정 뒤에 다시 보냅니다.'], url: null, source: '속보 봇', at: now, tag: '봇점검' });
@@ -214,11 +237,11 @@ export async function check({ now, cfg, sst, http }) {
       sst.feedAt[f.url] = now;
       try {
         const body = await http.changed(f.url, (sst.memo[f.url] ??= {}), { timeout: 12_000, tries: 1 });
-        const list = body === null ? [] : isChannel(f.url) ? splitPosts(parseChannel(body)).filter((x) => !f.head || x.title.startsWith(f.head)).map((x) => ({ ...x, title: unbracket(f.head ? x.title.slice(f.head.length).trim() : x.title) })) : parseFeed(body, { utc: f.utc }).items;
+        const list = body === null ? [] : isChannel(f.url) ? splitPosts(parseChannel(body)).map((x) => relayed(x, f)).map((x) => ({ ...x, title: unbracket(x.title) })) : parseFeed(body, { utc: f.utc }).items;
         read++;
         const old = !sst.known.includes(f.url);
         if (old) sst.known.push(f.url);
-        return list.map((x) => ({ title: x.title, url: x.url, at: x.at, o: f.outlet, coin: f.coin, use: f.use ?? '뉴스', old }));
+        return list.map((x) => ({ title: x.title, url: x.url, at: x.at, o: f.outlet, coin: f.coin, use: x.use ?? f.use ?? '뉴스', old }));
       } catch (e) {
         delete sst.memo[f.url];
         errors.push(`${f.outlet}: ${e.message}`);
