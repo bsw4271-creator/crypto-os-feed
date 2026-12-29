@@ -2,6 +2,7 @@
 // 무료 한도는 접속 주소별로 세는데 GitHub 서버 주소는 여럿이 나눠 써서, 남이 다 써 버린 주소에 걸리면 거절된다
 // (2026-12-24에 네 번 가운데 한 번). 그때는 보내지 않고 두었다가 5분 뒤 다음 실행에서 다시 옮긴다.
 // 세 번 모두 안 되면 소식이 사라지지 않게 원문으로 보낸다.
+// 정책·기업·긴급 속보(now)는 번역을 기다리다 늦지 않게, 한 번 안 되면 바로 원문으로 보낸다.
 import { plain } from './xml.mjs';
 
 const TRIES = 3;
@@ -29,10 +30,10 @@ export async function translateItems(items, http) {
       try {
         const t = title ? await toKorean(x.title, http) : x.title;
         const ls = await Promise.all(lines.map(async (l) => (typeof l === 'string' || langOf(l.t) === 'ko' ? flat(l) : `${l.pre}${await toKorean(l.t, http)}`)));
-        return { ...x, title: t, lines: [...ls, title ? '자동 번역 (원문은 링크)' : '이유는 자동 번역'], tr: false };
+        return { ...x, title: t, lines: [...ls, title || x.firm !== undefined ? '자동 번역 (원문은 링크)' : '이유는 자동 번역'], tr: false };
       } catch {
         const n = (x.trTries ?? 0) + 1;
-        return n < TRIES ? { ...x, trTries: n, hold: true } : { ...x, lines: [...lines.map(flat), '번역이 되지 않아 원문으로 보냅니다'], tr: false };
+        return n < TRIES && !x.now ? { ...x, trTries: n, hold: true } : { ...x, lines: [...lines.map(flat), '번역이 되지 않아 원문으로 보냅니다'], tr: false };
       }
     }),
   );
