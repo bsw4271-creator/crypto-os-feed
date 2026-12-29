@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-29T06:47:21.504Z",
+ "generated_at": "2026-12-29T07:47:18.715Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -16,7 +16,7 @@
    "source": "bithumb",
    "kind": "listing",
    "category": "마켓 추가",
-   "title": "디아(DIA) 원화 마켓 추가",
+   "title": "디아(DIA) 원화 마켓 추가 (거래 오픈 오후 6시 예정)",
    "url": "https://feed.bithumb.com/notice/1656484",
    "published_at": "2026-12-29T05:30:57.000Z",
    "tickers": [
@@ -325,16 +325,6 @@
    "published_at": "2026-12-22T09:57:20.000Z",
    "tickers": [],
    "first_seen_at": "2026-12-22T11:32:19.705Z",
-   "is_new": false
-  },
-  {
-   "source": "binance",
-   "kind": "delisting",
-   "title": "Binance Margin Will Delist INIT on 2026-12-22",
-   "url": "https://www.binance.com/en/support/announcement/90398ab833ac40a19203b2f75474c107",
-   "published_at": "2026-12-22T07:40:03.229Z",
-   "tickers": [],
-   "first_seen_at": "2026-12-22T07:47:18.956Z",
    "is_new": false
   }
  ],
