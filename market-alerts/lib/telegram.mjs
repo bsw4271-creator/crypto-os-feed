@@ -39,7 +39,15 @@ export function pack(items) {
   return groups;
 }
 
-/** 짧은 오류 이름만 던진다. 통신 오류 글에는 토큰이 든 주소가 섞일 수 있다. */
+// 연결조차 안 된 오류. 글이 텔레그램에 닿지 않은 것이 확실하므로 다시 보내도 겹치지 않는다
+const NOT_SENT = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNREFUSED', 'EHOSTUNREACH', 'ENETUNREACH', 'UND_ERR_CONNECT_TIMEOUT']);
+/** 글을 건넨 뒤 답만 못 받았다는 뜻. 이미 도착했을 가능성이 커서 다시 보내지 않는다. */
+export const UNSURE = 'TELEGRAM_NO_REPLY';
+
+/**
+ * 답이 늦다고 다시 보내면 같은 글이 여러 번 간다(2026-12-30 10:16에 한 글이 거듭 갔다).
+ * 그래서 닿지 않은 것이 확실할 때만 다시 보내고, 답만 못 받았으면 UNSURE를 던진다.
+ * 짧은 오류 이름만 던진다. 통신 오류 글에는 토큰이 든 주소가 섞일 수 있다. */
 export async function sendTelegram({ token, chat, text, silent = false, fetchImpl = globalThis.fetch, sleep = (ms) => new Promise((r) => setTimeout(r, ms)) }) {
   const t = String(token ?? '').trim().replace(/^bot/i, '');
   const c = String(chat ?? '').trim();
@@ -61,18 +69,20 @@ export async function sendTelegram({ token, chat, text, silent = false, fetchImp
           link_preview_options: { is_disabled: true },
         }),
         redirect: 'error',
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.timeout(40_000),
       });
+      if (res.ok) return; // 텔레그램은 글을 올렸을 때만 200을 준다. 본문이 늦어도 보낸 것이다
       const body = await res.json().catch(() => null);
-      if (res.ok && body?.ok === true) return;
       code = `TELEGRAM_HTTP_${res.status}`;
       if (res.status === 400 && html) {
         html = false; // 글 모양 때문에 거절되면 꾸밈 없이 한 번 더
         wait = 0;
       } else if (res.status === 429) wait = Math.min(30, Number(body?.parameters?.retry_after) || 5) * 1000;
+      else if (res.status === 504) throw Object.assign(new Error(UNSURE), { final: true });
       else if (res.status < 500) throw Object.assign(new Error(code), { final: true });
     } catch (e) {
       if (e?.final) throw e;
+      if (!code && !NOT_SENT.has(e?.cause?.code)) throw new Error(UNSURE);
       code ??= 'TELEGRAM_NETWORK';
     }
     if (attempt >= 3) throw new Error(code);

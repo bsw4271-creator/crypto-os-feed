@@ -228,3 +228,34 @@ test('설정이 깨지면 직전 설정으로 계속 돌고, 직전 설정이 �
   assert.equal(r.cfg.prices.length, cfg.prices.length);
   assert.throws(() => loadConfig(dir), ConfigError);
 });
+
+test('답을 못 받은 글은 되풀이하지 않고, 다음 글에 제목만 한 번 덧붙인다', async () => {
+  const st = freshState(0);
+  const now = T('2026-12-30T01:16:05Z');
+  const item = (key, title) => ({ key, src: 'filings', icon: '📝', title, lines: ['상대: 시리우스금성피에프브이 주식회사'], source: '공시' });
+  const sent = [];
+  let reply = false;
+  const send = async (m) => { sent.push(m.text); if (!reply) throw new Error('TELEGRAM_NO_REPLY'); };
+  const run = (m, items) => deliver({ now: now + m * MIN, cfg, st, items, send });
+  assert.equal(await run(0, [item('a', '대우건설 공급계약 6,500억')]), true);
+  reply = true;
+  await run(5, []);
+  assert.equal(sent.length, 1);
+  await run(10, [item('b', '다른 공시')]);
+  assert.match(sent[1], /다른 공시[\s\S]*12\/30 10:16에 보낸 글이 빠졌을 수 있습니다[\s\S]*· 대우건설 공급계약/);
+  assert.doesNotMatch(sent[1], /시리우스[\s\S]*시리우스/);
+  await run(15, [item('c', '또 다른 공시')]);
+  assert.doesNotMatch(sent[2], /대우건설/);
+});
+
+test('여러 글 가운데 답을 못 받은 뒤의 것만 다음 실행에 보낸다', async () => {
+  const st = freshState(0);
+  const now = T('2026-12-30T01:16:05Z');
+  const items = Array.from({ length: 40 }, (_, i) => ({ key: String(i), src: 'news', icon: '•', title: `${i} ${'가'.repeat(150)}`, lines: [], source: 's' }));
+  const sent = [];
+  await deliver({ now, cfg, st, items, send: async (m) => { sent.push(m.text); throw new Error('TELEGRAM_NO_REPLY'); } });
+  assert.equal(sent.length, 1);
+  await deliver({ now: now + 5 * MIN, cfg, st, items: [], send: async (m) => sent.push(m.text) });
+  for (let i = 0; i < 40; i++) assert.equal(sent.join('\n').split(`<b>${i} `).length - 1, 1, `${i}번`);
+  assert.equal(st.pending.length, 0);
+});
