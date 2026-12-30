@@ -8,8 +8,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ConfigError, parseConfig, parseNews } from './lib/config.mjs';
 import { makeHttp } from './lib/http.mjs';
-import { compose, pack, render, sendTelegram } from './lib/telegram.mjs';
-import { DAY, HOUR, MIN, kst, within } from './lib/time.mjs';
+import { UNSURE, compose, pack, render, sendTelegram } from './lib/telegram.mjs';
+import { DAY, HOUR, MIN, kst, stampKst, within } from './lib/time.mjs';
 import * as auctions from './sources/auctions.mjs';
 import * as macro from './sources/macro.mjs';
 import * as dart from './sources/dart.mjs';
@@ -101,6 +101,10 @@ export async function deliver({ now, cfg, st, items, send, log = () => {} }) {
   const all = [...st.pending.filter((x) => now - x.queuedAt <= 6 * HOUR), ...items];
   st.pending = [];
   if (!all.length) return true;
+  // 지난번에 답을 못 받은 글이 있으면, 다시 보내는 대신 제목만 한 줄로 덧붙인다
+  const doubt = st.unsure && now - st.unsure.at <= 6 * HOUR ? st.unsure : null;
+  if (doubt) all.push({ src: 'bot', key: `unsure|${doubt.at}`, icon: 'ℹ️', title: `${stampKst(doubt.at)}에 보낸 글이 빠졌을 수 있습니다`, lines: ['텔레그램이 답하지 않아 도착했는지 모릅니다. 못 받으셨다면 이 소식입니다.', ...doubt.titles.map((t) => `· ${t}`)], source: '속보 봇', tag: '봇점검' });
+  delete st.unsure;
   // 같은 방의 매매 신호가 묻히지 않게, `소리나게`가 꺼져 있거나 소리 없는 시간이면 소리 없이 보낸다
   const silent = !cfg.sound || (cfg.quiet !== null && within(kst(now), cfg.quiet[0], cfg.quiet[1]));
   // 한 번에 하나의 글로 묶되, 길면 나눠 보낸다. 앞부분만 나갔으면 뒷부분만 다시 보낸다.
@@ -109,6 +113,15 @@ export async function deliver({ now, cfg, st, items, send, log = () => {} }) {
     try {
       await send({ text: compose(groups[i]), silent });
     } catch (e) {
+      if (e.message === UNSURE) {
+        // 도착했을 가능성이 큰 글은 보낸 것으로 적고, 아직 안 보낸 뒷부분만 다음 실행에 넘긴다
+        st.unsure = { at: now, titles: groups[i].filter((x) => x.src !== 'bot').map((x) => x.title).slice(0, 12) };
+        if (!st.unsure.titles.length) delete st.unsure;
+        st.sent.push(...groups[i].map((x) => ({ t: now, src: x.src, key: String(x.key).slice(0, 80) })));
+        st.pending = groups.slice(i + 1).flat().map((x) => ({ ...x, queuedAt: x.queuedAt ?? now }));
+        log(`[전송] 텔레그램이 답하지 않음. 겹치지 않게 다시 보내지 않고, 남은 ${st.pending.length}건은 다음 실행 때 보냄`);
+        return true;
+      }
       st.pending = groups.slice(i).flat().map((x) => ({ ...x, queuedAt: x.queuedAt ?? now }));
       st.sendError = { at: now, code: e.message };
       log(`[전송] 실패 ${e.message}, ${st.pending.length}건은 다음 실행 때 다시 보냄`);

@@ -594,6 +594,21 @@ test('텔레그램: 꾸밈 글자를 안전하게 바꾸고, 긴 글은 나누�
   assert.equal(seen[0].parse_mode, 'HTML');
   assert.equal(seen[1].text, 'S&P');
   assert.equal(seen[1].disable_notification, true);
-  await assert.rejects(sendTelegram({ token: '123:abc', chat: '42', text: 'x', sleep: noSleep, fetchImpl: async () => { throw new Error('https://api.telegram.org/bot123:abc 실패'); } }), (e) => e.message === 'TELEGRAM_NETWORK');
+  await assert.rejects(sendTelegram({ token: '123:abc', chat: '42', text: 'x', sleep: noSleep, fetchImpl: async () => { throw Object.assign(new TypeError('https://api.telegram.org/bot123:abc 실패'), { cause: { code: 'ENOTFOUND' } }); } }), (e) => e.message === 'TELEGRAM_NETWORK');
   await assert.rejects(sendTelegram({ token: '123:abc', chat: '42', text: 'x', sleep: noSleep, fetchImpl: async () => new Response('{"ok":false}', { status: 403 }) }), /TELEGRAM_HTTP_403/);
+});
+
+test('텔레그램: 답이 늦으면 다시 보내지 않고, 닿지 않은 것이 확실할 때만 다시 보낸다 (2026-12-30 같은 글이 거듭 온 일)', async () => {
+  const go = async (fetchImpl) => {
+    let n = 0;
+    const e = await sendTelegram({ token: '123:abc', chat: '42', text: 'x', sleep: noSleep, fetchImpl: async () => fetchImpl(++n) }).then(() => null, (x) => x.message);
+    return [n, e];
+  };
+  const fail = (code) => { throw Object.assign(new TypeError('fetch failed'), { cause: { code } }); };
+  assert.deepEqual(await go(() => { throw new DOMException('시간 초과', 'TimeoutError'); }), [1, 'TELEGRAM_NO_REPLY']);
+  assert.deepEqual(await go(() => fail('ECONNRESET')), [1, 'TELEGRAM_NO_REPLY']);
+  assert.deepEqual(await go(() => new Response('', { status: 504 })), [1, 'TELEGRAM_NO_REPLY']);
+  assert.deepEqual(await go(() => fail('UND_ERR_CONNECT_TIMEOUT')), [3, 'TELEGRAM_NETWORK']);
+  assert.deepEqual(await go((n) => (n < 2 ? fail('ENOTFOUND') : new Response('{"ok":true}'))), [2, null]);
+  assert.deepEqual(await go(() => new Response('깨진 본문')), [1, null]);
 });
