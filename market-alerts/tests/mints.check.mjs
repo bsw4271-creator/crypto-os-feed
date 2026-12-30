@@ -55,7 +55,7 @@ test('wTAO: 값이 빠진 뒤의 대량 발행을 알리고, 더 큰 발행이 �
   const b = await run(w, sst, '15:20');
   assert.equal(b[0].title, 'wTAO 49,750개 새로 발행: 지금까지 가장 큰 물량');
   const text = b[0].lines.join('\n');
-  assert.match(text, /12\/30 15:15 · 하루 합계 139,204개/);
+  assert.match(text, /12\/30 15:15 · 24시간 합계 139,204개/);
   assert.match(text, /0xbace…913a · 받은 129,254개 중 87,059개를 내보냈고 42,195개 남음/);
   assert.match(text, /원래 코인 TAO는 167달러라 64% 쌈/);
   assert.match(text, /알 수 없습니다/);
