@@ -11,6 +11,7 @@ export const SOURCE_IDS = {
   거래소공지: 'listings',
   고래입금: 'whales',
   미국관보: 'fedreg',
+  대량발행: 'mints',
   전종목공시: 'filings',
   해외급등주: 'overseas',
   스테이블코인: 'stables',
@@ -58,6 +59,8 @@ export function parseConfig(text) {
   need(Number.isInteger(newsMax) && newsMax >= 0, '"뉴스하루최대"는 0 이상의 정수여야 해요');
   const hackMin = j['코인사고_최소달러'] ?? 5e6;
   need(typeof hackMin === 'number' && hackMin >= 0, '"코인사고_최소달러"는 0 이상의 숫자여야 해요');
+  const mintMin = j['대량발행_최소달러'] ?? 1e6;
+  need(typeof mintMin === 'number' && mintMin > 0, '"대량발행_최소달러"는 0보다 큰 숫자여야 해요');
   const whaleMin = j['고래_최소개수'] ?? 3000;
   need(typeof whaleMin === 'number' && whaleMin > 0, '"고래_최소개수"는 0보다 큰 숫자여야 해요');
   const coinNewsMax = j['코인뉴스하루최대'] ?? 5;
@@ -91,7 +94,7 @@ export function parseConfig(text) {
       return { code, id: xyz ? `xyz:${code}` : code, th: v, xyz };
     });
   const prices = [...th('가격급변_코인', false), ...th('가격급변_주식_지수_원자재', true)];
-  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, policyMax, firmMax, years: new Set(years), dart, prices };
+  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, policyMax, firmMax, mintMin, years: new Set(years), dart, prices };
 }
 
 export function parseNews(text) {
@@ -105,7 +108,7 @@ export function parseNews(text) {
     const every = f['간격'] ?? 10;
     need(Number.isInteger(every) && every >= 5, `"매체"의 ${f['이름']} 간격은 5 이상의 정수(분)여야 해요`);
     const use = f['쓰임'] ?? '뉴스';
-    need(['뉴스', '테마', '해외', '정책'].includes(use), `"매체"의 ${f['이름']} 쓰임은 뉴스, 테마, 해외, 정책 가운데 하나여야 해요`);
+    need(['뉴스', '테마', '해외', '정책', '사고'].includes(use), `"매체"의 ${f['이름']} 쓰임은 뉴스, 테마, 해외, 정책, 사고 가운데 하나여야 해요`);
     return { outlet: f['이름'], url: f['주소'], coin: f['코인'] === true, every, use, utc: f['표준시'] === true, head: f['머리말'] ?? null };
   });
   need(isMap(j['대상']), '"대상" 묶음이 없어요');

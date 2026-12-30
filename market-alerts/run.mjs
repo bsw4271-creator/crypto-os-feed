@@ -21,10 +21,11 @@ import * as stables from './sources/stables.mjs';
 import * as filings from './sources/filings.mjs';
 import * as overseas from './sources/overseas.mjs';
 import * as fedreg from './sources/fedreg.mjs';
+import * as mints from './sources/mints.mjs';
 import { translateItems } from './lib/translate.mjs';
 import { fromPool } from './lib/reasons.mjs';
 
-export const SOURCES = [auctions, macro, stables, prices, fedreg, news, overseas, dart, filings, listings, whales];
+export const SOURCES = [auctions, macro, stables, prices, fedreg, mints, news, overseas, dart, filings, listings, whales];
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** 새 상태. 저장 파일이 없거나 깨졌으면 처음부터(지난 소식을 쏟아내지 않고 기준선만 잡는다). */

@@ -45,6 +45,7 @@ function world() {
     [/coinbase\.com\/products/, [{ base_currency: 'BTC', quote_currency: 'USD' }]],
     [/stockanalysis\.com/, '<table><tr><th>No.</th><th>Symbol</th><th>Company Name</th><th>Market Cap</th><th>Stock Price</th><th>% Change</th></tr><tr><td>1</td><td>AAPL</td><td>Apple Inc.</td><td>4.98T</td><td>342.43</td><td>0.26%</td></tr></table>'],
     [/kraken/, { result: { USDTZUSD: { c: ['0.9988'] }, USDCUSD: { c: ['0.9997'] } } }],
+    [/rpc\.mevblocker/, (u, init) => ({ result: /blockNumber/.test(init.body) ? '0x1980a00' : [] })],
     [/coins\.llama\.fi/, { coins: { 'coingecko:tether': { price: 0.9988 }, 'coingecko:usd-coin': { price: 0.9998 } } }],
     [/t\.me\/s\//, (u) => channel(u.split('/').at(-1), [])],
     [/.*/, (u) => {
