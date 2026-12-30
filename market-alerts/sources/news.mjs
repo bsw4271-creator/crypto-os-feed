@@ -55,8 +55,8 @@ function headline(list) {
 }
 
 // 사고 제목에서 이름이 아닌 흔한 낱말. 한글은 조사가 붙으므로 앞부분만 본다("해킹으로", "거래소서")
-const COMMON_EN = /^(the|and|for|after|with|from|over|into|says?|said|its|has|was|crypto|bitcoin|ethereum|solana|exchange|protocol|defi|wallets?|hot|users?|funds?|million|billion|hack(s|ed|er|ers)?|exploit(s|ed|er)?|stolen|theft|drain(s|ed)?|halts?|halted|pauses?|paused|suspends?|suspended|withdrawals?|deposits?|security|breach|incident|attack(s|er|ers)?|worth|about|more|than|loses|lost|loss|losses|cover|bridge|vault|chain|network|token|tokens|btc|eth|sol|bnb|usdt|usdc|turkish|korean|first|new|via)$/i;
-const COMMON_KO = /^(암호화폐|가상자산|비트코인$|이더리움|솔라나|코인$|거래소|디파이|프로토콜|해킹|해커|탈취|유출|입출금|출금|입금|중단|정지|발생|피해|규모|달러|긴급|속보|보안|사고|공격|추정|의심|의혹|자산|이용자|사용자|체인$|네트워크|핫월렛|지갑|브리지|브릿지|볼트|취약점|익스플로잇|튀르키예|무단|발행|일시|최소|약$|총$)/;
+const COMMON_EN = /^(looks|like|hacker|dumping|appears|been|suspected|the|and|for|after|with|from|over|into|says?|said|its|has|was|crypto|bitcoin|ethereum|solana|exchange|protocol|defi|wallets?|hot|users?|funds?|million|billion|hack(s|ed|er|ers)?|exploit(s|ed|er)?|stolen|theft|drain(s|ed)?|halts?|halted|pauses?|paused|suspends?|suspended|withdrawals?|deposits?|security|breach|incident|attack(s|er|ers)?|worth|about|more|than|loses|lost|loss|losses|cover|bridge|vault|chain|network|token|tokens|btc|eth|sol|bnb|usdt|usdc|turkish|korean|first|new|via)$/i;
+const COMMON_KO = /^(커뮤니티|확산|심화|투매|디페깅|주소|블록$|생성|신규|암호화폐|가상자산|비트코인$|이더리움|솔라나|코인$|거래소|디파이|프로토콜|해킹|해커|탈취|유출|입출금|출금|입금|중단|정지|발생|피해|규모|달러|긴급|속보|보안|사고|공격|추정|의심|의혹|자산|이용자|사용자|체인$|네트워크|핫월렛|지갑|브리지|브릿지|볼트|취약점|익스플로잇|튀르키예|무단|발행|일시|최소|약$|총$)/;
 const tokens = (t) => [...new Set(t.replace(/[^\p{L}\p{N}\s]/gu, ' ').toLowerCase().split(/\s+/))].filter((x) => x.length >= (/[가-힣]/.test(x) ? 2 : 3) && !/^\d/.test(x) && !COMMON_EN.test(x) && !COMMON_KO.test(x));
 
 // 한글 이름과 영어 이름을 견주기 위한 닿소리 뼈대: 파리부 = Paribu = "prp", 바이낸스 = Binance = "pnns"
@@ -86,11 +86,38 @@ export function dollars(title) {
   return out.length ? Math.max(...out) : null;
 }
 
+// 금액이 없어도 한 곳 보도로 충분한 말. 2026-12-30 TAO는 14:30에 첫 보도가 나왔는데 두 번째 매체를 기다리다 놓쳤다
+const STRONG = /해킹설|디페깅 ?(?:심화|발생|확산)|무단 ?발행|무한 ?발행|(?:해커|해킹) ?(?:추정|의심).*(?:투매|덤핑)|블록 생성 중단|hacker is dumping|(?:been|was) exploited|infinite mint/i;
+
+const EXCHANGES = '업비트|빗썸|코인원|코빗|고팍스|바이낸스|비트겟|바이비트|OKX|코인베이스|크라켄|쿠코인|게이트|HTX';
+/** "업비트·빗썸, XCN 입출금 일시 중단" → { ex: [업비트, 빗썸], coin: XCN } 또는 null */
+export function haltOf(title) {
+  const m = new RegExp(`^((?:${EXCHANGES})(?:[·,] ?(?:${EXCHANGES}))*),? (.+?) (?:입출금|입금|출금) ?(?:일시 ?)?(?:중단|중지)$`).exec(title.trim());
+  if (!m || /전체|^디지털 자산$|서비스|예정/.test(m[2])) return null;
+  return { ex: m[1].split(/[·,] ?/), coin: m[2].split(' ')[0].replace(/,$/, '') };
+}
+
+/** 같은 코인을 거래소 두 곳이 막거나, 한 곳이 막았는데 사고 보도도 있으면 알린다. 한 곳뿐이면 정기 점검이 대부분이라 넘긴다. */
+export function haltItems({ now, halts, cand }) {
+  const items = [];
+  for (const h of halts) {
+    const same = halts.filter((x) => now - x.t < 3 * HOUR && near(x.coin.toLowerCase(), h.coin.toLowerCase()));
+    if (!same.length || same.some((x) => x.told)) continue;
+    const ex = [...new Set(same.flatMap((x) => x.ex))];
+    const news = cand.find((c) => c.p.some((k) => k.endsWith('|코인 사고')) && new RegExp(`(?<![A-Za-z])w?${h.coin.replace(/[^\p{L}\p{N}]/gu, '')}(?![A-Za-z])`, 'i').test(c.t));
+    if (ex.length < 2 && !news) continue;
+    for (const x of same) x.told = now;
+    items.push({ key: `halt|${h.coin}|${now}`, icon: '⛔', title: `${ex.join('·')}, ${h.coin} 입출금 중단`, lines: [news ? `함께 나온 사고 보도: ${news.t}` : '거래소 두 곳 이상이 같은 코인을 막았습니다. 점검일 수도, 사고일 수도 있습니다.', '옮기기 전에 거래소 공지에서 상태를 확인하세요.'], url: h.u, source: h.o, at: h.t, tag: '코인' });
+  }
+  return items;
+}
+
 /** 사고 묶음에 필요한 매체 수. 큰 금액, 출금 중단, 거래소 사고는 한 곳, 금액을 모르면 두 곳, 작은 금액뿐이면 알리지 않는다. */
 export function storyNeed(titles, minUsd) {
   const usd = titles.map(dollars).filter((x) => x !== null);
   if (usd.some((x) => x >= minUsd) || titles.some((t) => /출금 ?(중단|정지)|withdrawals/i.test(t))) return 1;
   if (usd.length) return Infinity;
+  if (titles.some((t) => STRONG.test(t))) return 1;
   return titles.some((t) => /거래소|exchange/i.test(t)) ? 1 : 2;
 }
 
@@ -252,6 +279,8 @@ export async function check({ now, cfg, sst, http }) {
   if (turn.length && !read) throw new Error('언론사 RSS를 하나도 못 읽음');
   const have = new Set(sst.cand.map((c) => c.id));
   sst.all ??= [];
+  sst.coin = (sst.coin ?? []).filter((x) => now - x.at < KEEP);
+  sst.halts = (sst.halts ?? []).filter((h) => now - h.t < 6 * HOUR);
   const seen = new Set(sst.all.map((x) => x.id));
   for (const x of lists.flat()) {
     if (!x.title || !x.at || now - x.at > KEEP || x.at - now > 10 * MIN) continue;
@@ -260,8 +289,11 @@ export async function check({ now, cfg, sst, http }) {
       seen.add(all);
       sst.all.push({ id: all, o: x.o, title: x.title.slice(0, 200), url: x.url, at: x.at, use: x.use, isNew: true, ...(x.old ? { old: true } : {}) });
     }
-    if (x.use !== '뉴스') continue;
-    const p = match(x.title, rules, x.coin).map((m) => m.key);
+    if (x.coin && !sst.coin.some((c) => c.title === x.title)) sst.coin.push({ title: x.title.slice(0, 200), at: x.at }); // 가격 급변의 이유를 찾을 때 쓴다
+    const halt = x.coin && !x.old ? haltOf(x.title) : null;
+    if (halt && !sst.halts.some((h) => h.t === x.at && h.coin === halt.coin)) sst.halts.push({ ...halt, t: x.at, o: x.o, u: x.url });
+    if (x.use !== '뉴스' && x.use !== '사고') continue;
+    const p = match(x.title, rules, x.coin).map((m) => m.key).filter((k) => x.use !== '사고' || k.endsWith('|코인 사고')); // 온체인 추적 채널은 사고 소식만 쓴다
     const cid = createHash('sha1').update(`${x.o}|${x.title}`).digest('hex').slice(0, 12);
     if (!p.length || have.has(cid)) continue;
     have.add(cid);
@@ -282,6 +314,8 @@ export async function check({ now, cfg, sst, http }) {
     if (coin) sst.day.c = (sst.day.c ?? 0) + 1;
     return x;
   });
+  const halted = haltItems({ now, halts: sst.halts, cand: sst.cand });
+  if (!first) items.push(...halted);
   items.push(...extras({ now, cfg, sst, first, sent: items }));
   sst.at = now;
   sst.ready = true;

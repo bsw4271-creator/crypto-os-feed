@@ -14,6 +14,7 @@
     {"이름": "세계일보", "주소": "https://www.segye.com/Articles/RSSList/segye_economy.xml"},
     {"이름": "동아일보", "주소": "https://rss.donga.com/economy.xml"},
     {"이름": "코인니스", "주소": "https://t.me/s/coinnesskr", "코인": true, "간격": 5},
+    {"이름": "룩온체인", "주소": "https://t.me/s/lookonchainchannel", "코인": true, "간격": 5, "쓰임": "사고"},
     {"이름": "코인텔레그래프", "주소": "https://cointelegraph.com/rss", "코인": true, "간격": 5},
     {"이름": "더블록", "주소": "https://www.theblock.co/rss.xml", "코인": true, "간격": 5},
     {"이름": "디크립트", "주소": "https://decrypt.co/feed", "코인": true, "간격": 5},
@@ -132,7 +133,7 @@
   "코인매체에서만": ["공지를 직접 못 읽는 거래소", "코인관심", "코인관심_선별", "코인보유사", "코인업계"],
   "코인소식": ["거래소", "공지를 직접 못 읽는 거래소", "코인", "코인관심", "코인관심_선별", "코인보유사", "코인업계"],
   "사건": [
-    {"이름": "코인 사고", "사고": true, "낱말": ["해킹", "탈취", "보안 사고", "익스플로잇", "출금 중단", "출금 정지", "디페깅", "hack", "hacked", "exploit", "exploited", "drained", "stolen", "theft", "security incident", "security breach", "halts withdrawals", "pauses withdrawals", "suspends withdrawals", "wallet incident", "depeg", "depegs"], "빼는낱말": ["해소", "재개", "아니다", "아냐", "없어", "없다", "없음", "부인", "주의", "투표", "반환", "환수", "회수", "동결", "리서치", "아이폰", "은행", "피싱", "reopens", "resumes", "denies", "no evidence", "weeks after", "months after", "recovers", "recovered", "bank", "research", "해제", "보상", "검거", "체포", "송환", "기소", "재판", "선고", "징역", "보고서", "통계", "올해", "지난해", "작년", "예방", "대비", "강화", "양자", "전망", "가능성", "우려", "회고", "인터뷰", "sentenced", "charged", "pleads", "report", "in 2026", "in 2025", "lessons", "quantum", "arrested", "seizes", "how to"], "어디에": ["코인업계"], "매체수": 1},
+    {"이름": "코인 사고", "사고": true, "낱말": ["해킹", "탈취", "보안 사고", "익스플로잇", "무단 발행", "무한 발행", "블록 생성 중단", "hacker is dumping", "infinite mint", "출금 중단", "출금 정지", "디페깅", "hack", "hacked", "exploit", "exploited", "drained", "stolen", "theft", "security incident", "security breach", "halts withdrawals", "pauses withdrawals", "suspends withdrawals", "wallet incident", "depeg", "depegs"], "빼는낱말": ["해소", "재개", "수정", "단서", "예정", "아니다", "아냐", "없어", "없다", "없음", "부인", "주의", "투표", "반환", "환수", "회수", "동결", "리서치", "아이폰", "은행", "피싱", "reopens", "resumes", "denies", "no evidence", "weeks after", "months after", "recovers", "recovered", "bank", "research", "해제", "보상", "검거", "체포", "송환", "기소", "재판", "선고", "징역", "보고서", "통계", "올해", "지난해", "작년", "예방", "대비", "강화", "양자", "전망", "가능성", "우려", "회고", "인터뷰", "sentenced", "charged", "pleads", "report", "in 2026", "in 2025", "lessons", "quantum", "arrested", "seizes", "how to"], "어디에": ["코인업계"], "매체수": 1},
     {"이름": "상장폐지·유의 지정", "낱말": ["상장 폐지", "상폐", "거래유의 지정", "거래 유의 종목 지정", "유의종목 지정", "유의 종목 지정", "거래 지원 종료", "delist", "delists", "delisting"], "빼는낱말": ["해제", "연장", "연기", "철회", "나스닥", "주식", "Nasdaq", "NYSE", "가능성", "전망"], "어디에": ["공지를 직접 못 읽는 거래소"], "매체수": 1},
     {"이름": "관심 소식", "낱말": ["*"], "빼는낱말": [], "어디에": ["코인관심"], "매체수": 1},
     {"이름": "주요 소식", "낱말": ["투자 유치", "인수", "계약", "파트너십", "제휴", "소송", "제재", "규제 당국", "승인", "에어드랍", "하드포크", "invests", "commits", "backs", "acquires", "partnership", "lawsuit", "sues", "approval", "approves", "airdrop"], "빼는낱말": ["고래", "청산", "전망", "분석", "롱", "숏", "외신", "인터뷰", "whale", "price"], "어디에": ["코인관심_선별"], "매체수": 1},

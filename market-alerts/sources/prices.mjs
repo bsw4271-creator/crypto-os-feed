@@ -23,7 +23,7 @@ export function parseCtxs(raw, xyz = false) {
     if (!u?.name || u.isDelisted) return;
     const px = num(raw[1][i]?.markPx);
     const key = xyz && !u.name.includes(':') ? `xyz:${u.name}` : u.name;
-    if (px !== null) out[key] = { px, prev: num(raw[1][i]?.prevDayPx) };
+    if (px !== null) out[key] = { px, prev: num(raw[1][i]?.prevDayPx), vol: num(raw[1][i]?.dayNtlVlm) ?? 0 };
   });
   return out;
 }
@@ -33,6 +33,13 @@ export function weekend(now) {
   const z = et(now);
   return (z.wd === 'Fri' && z.mins >= 1200) || z.wd === 'Sat' || (z.wd === 'Sun' && z.mins < 1205);
 }
+
+// 설정에 없는 코인도 거래가 활발하면 함께 본다. 거래가 많은 코인은 덜 흔들리므로 기준을 낮춘다.
+// 2026-12-30 TAO는 14:15~14:30에 5% 빠졌다(하루 거래 5,800만 달러).
+export const others = (main, watch) => {
+  const have = new Set(watch.map((w) => w.id));
+  return Object.entries(main).filter(([k, v]) => !have.has(k) && v.vol >= 3e6).map(([k, v]) => ({ code: k, id: k, th: v.vol >= 2e7 ? 5 : 8, alt: true }));
+};
 
 export function detect({ now, cur, ring, watch, told }) {
   const hits = [];
@@ -93,13 +100,14 @@ export async function check({ now, cfg, sst, http }) {
   const cur = { ...main, ...xyz };
   sst.ring ??= [];
   sst.told ??= {};
-  const hits = detect({ now, cur, ring: sst.ring, watch: cfg.prices, told: sst.told });
+  const watch = [...cfg.prices, ...(cfg.alts ? others(main, cfg.prices) : [])];
+  const hits = detect({ now, cur, ring: sst.ring, watch, told: sst.told });
   for (const h of hits) sst.told[h.id] = { t: now, ch: Math.round(h.ch * 100) / 100 };
   for (const [k, v] of Object.entries(sst.told)) if (now - v.t > 24 * HOUR) delete sst.told[k];
   const snap = {};
-  for (const w of cfg.prices) if (cur[w.id]) snap[w.id] = cur[w.id].px;
+  for (const w of watch) if (cur[w.id]) snap[w.id] = cur[w.id].px;
   sst.ring = [...sst.ring.filter(([t]) => now - t <= WINDOW), [now, snap]];
   sst.ready = true;
   const missing = cfg.prices.filter((w) => !cur[w.id]).map((w) => w.code);
-  return { items: hits.length ? [{ ...format(hits, now), names: hits.slice(0, 4).map((h) => nameOf(h.code)) }] : [], note: `${Object.keys(snap).length}/${cfg.prices.length}종목${missing.length ? ` / 없는 이름: ${missing.join(', ')}` : ''}` };
+  return { items: hits.length ? [{ ...format(hits, now), names: hits.slice(0, 4).map((h) => nameOf(h.code)), alt: hits.every((h) => h.alt) }] : [], note: `${cfg.prices.length - missing.length}/${cfg.prices.length}종목, 그 밖의 코인 ${watch.length - cfg.prices.length}${missing.length ? ` / 없는 이름: ${missing.join(', ')}` : ''}` };
 }
