@@ -1,8 +1,8 @@
 {
- "updated_at": "2026-12-29T19:05:35.339Z",
+ "updated_at": "2026-12-30T03:43:28.945Z",
  "r_unit_pct_of_equity": 5,
  "r_definition": "r_multiple = 순손익(수수료·펀딩 차감) ÷ 계획 위험액(|평균 진입가 - 손절가| × 최대 보유 수량)",
- "counted_trades": 59,
+ "counted_trades": 60,
  "cells": [
   {
    "setup": "bounce_fade",
@@ -98,11 +98,11 @@
   {
    "setup": "trend",
    "regime": "down",
-   "n_live": 7,
-   "win_rate": 0.429,
-   "win_rate_ci_low": 0.158,
-   "breakeven_win_rate": 0.879,
-   "avg_r_net": -0.581,
+   "n_live": 8,
+   "win_rate": 0.375,
+   "win_rate_ci_low": 0.137,
+   "breakeven_win_rate": 0.866,
+   "avg_r_net": -0.572,
    "last10_avg_r": null,
    "tier": "explore",
    "median_hours_to_profit": null,
@@ -150,26 +150,26 @@
     "feature": "regime",
     "value": "range",
     "count": 10,
-    "of": 14
+    "of": 15
    },
    {
     "feature": "side",
     "value": "long",
-    "count": 9,
-    "of": 14
+    "count": 10,
+    "of": 15
    },
    {
     "feature": "loss_cause",
     "value": "regime_wrong",
-    "count": 9,
-    "of": 14
+    "count": 10,
+    "of": 15
    }
   ]
  },
  "lesson_candidates": [
   {
    "loss_cause": "regime_wrong",
-   "count_30d": 6
+   "count_30d": 7
   }
  ],
  "post_exit": {
@@ -181,11 +181,11 @@
   "median_mfe_r_after_stop": 0.238
  },
  "account": {
-  "drawdown_from_peak_pct": 4.821,
+  "drawdown_from_peak_pct": 4.439,
   "circuit_breaker": false,
   "breaker_until": null,
   "last_breaker_at": null,
-  "sampled_at": "2026-12-29T19:05:35.339Z"
+  "sampled_at": "2026-12-30T03:43:28.945Z"
  },
  "data_issues": {
   "trades_without_entry_msg": 1,
