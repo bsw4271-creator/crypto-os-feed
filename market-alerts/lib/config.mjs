@@ -94,7 +94,7 @@ export function parseConfig(text) {
       return { code, id: xyz ? `xyz:${code}` : code, th: v, xyz };
     });
   const prices = [...th('가격급변_코인', false), ...th('가격급변_주식_지수_원자재', true)];
-  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, policyMax, firmMax, mintMin, years: new Set(years), dart, prices };
+  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, policyMax, firmMax, mintMin, alts: j['가격급변_다른코인도'] !== false, years: new Set(years), dart, prices };
 }
 
 export function parseNews(text) {

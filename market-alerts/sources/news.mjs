@@ -279,6 +279,7 @@ export async function check({ now, cfg, sst, http }) {
   if (turn.length && !read) throw new Error('언론사 RSS를 하나도 못 읽음');
   const have = new Set(sst.cand.map((c) => c.id));
   sst.all ??= [];
+  sst.coin = (sst.coin ?? []).filter((x) => now - x.at < KEEP);
   sst.halts = (sst.halts ?? []).filter((h) => now - h.t < 6 * HOUR);
   const seen = new Set(sst.all.map((x) => x.id));
   for (const x of lists.flat()) {
@@ -288,6 +289,7 @@ export async function check({ now, cfg, sst, http }) {
       seen.add(all);
       sst.all.push({ id: all, o: x.o, title: x.title.slice(0, 200), url: x.url, at: x.at, use: x.use, isNew: true, ...(x.old ? { old: true } : {}) });
     }
+    if (x.coin && !sst.coin.some((c) => c.title === x.title)) sst.coin.push({ title: x.title.slice(0, 200), at: x.at }); // 가격 급변의 이유를 찾을 때 쓴다
     const halt = x.coin && !x.old ? haltOf(x.title) : null;
     if (halt && !sst.halts.some((h) => h.t === x.at && h.coin === halt.coin)) sst.halts.push({ ...halt, t: x.at, o: x.o, u: x.url });
     if (x.use !== '뉴스' && x.use !== '사고') continue;

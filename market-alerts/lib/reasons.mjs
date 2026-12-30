@@ -90,7 +90,8 @@ export async function lookup({ now, market, r, http, pause = 1500, withIndustry 
 
 /** 가격 급변 알림에 붙일 말: 우리가 이미 모아 둔 최근 기사 제목에서 그 종목 이름을 찾는다 */
 export function fromPool({ now, names, titles, big = [] }) {
-  const has = (t, n) => t.toLowerCase().includes(n.toLowerCase());
+  // 짧은 영문 종목 코드(TAO, OP)는 다른 낱말 속에서 걸리지 않게 낱말 단위로, 대문자 그대로 찾는다
+  const has = (t, n) => (/^[A-Z0-9]{2,6}$/.test(n) ? new RegExp(`(?<![A-Za-z0-9])${n}(?![A-Za-z0-9])`).test(t) : t.toLowerCase().includes(n.toLowerCase()));
   for (const n of names) {
     const hit = titles.filter((x) => now - x.at < 2 * HOUR && has(x.title, n) && !/특징주 ?모음|마감|시황/.test(x.title)).sort((a, b) => (/[가-힣]/.test(b.title) ? 1 : 0) - (/[가-힣]/.test(a.title) ? 1 : 0) || b.at - a.at)[0];
     if (hit) return { pre: `${n} 관련 최근 기사(추정 이유): `, t: hit.title.slice(0, 160) };

@@ -3,6 +3,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import * as mints from '../sources/mints.mjs';
+import * as prices from '../sources/prices.mjs';
+import { fromPool } from '../lib/reasons.mjs';
 import * as newsSource from '../sources/news.mjs';
 import { haltOf, storyNeed } from '../sources/news.mjs';
 import { parseConfig, parseNews } from '../lib/config.mjs';
@@ -19,11 +21,12 @@ const block = (t) => BASE + Math.floor((t - at('13:00')) / 12_000);
 const pad = (a) => `0x${a.slice(2).padStart(64, '0')}`;
 const word = (n) => `0x${BigInt(Math.round(n * 1e9)).toString(16).padStart(64, '0')}`;
 
-function chain({ price = 60, change = -65, symbol = 'wTAO', confidence = 0.99, down = [] } = {}) {
-  const w = { now: at('13:00'), price, change };
+function chain({ price = 60, change = -65, symbol = 'wTAO', confidence = 0.99, down = [], dex = null } = {}) {
+  const w = { now: at('13:00'), price, change, dex };
   const logs = MINTS.map(([hm, n, to], i) => ({ address: WTAO, topics: ['0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef', pad('0x0'), pad(to)], data: word(n), blockNumber: `0x${block(at(hm)).toString(16)}`, transactionHash: `0xt${i}`, n }));
   w.http = { json: async (u, o) => {
     if (down.some((d) => u.includes(d))) throw new Error('HTTP 403');
+    if (/dexscreener/.test(u)) return w.dex ? [{ baseToken: { address: WTAO }, priceUsd: String(w.dex.price), liquidity: { usd: 3e6 }, priceChange: { h1: w.dex.h1, h24: w.dex.h1 } }] : [];
     if (/percentage/.test(u)) return { coins: { [`ethereum:${WTAO}`]: w.change } };
     if (/bittensor/.test(u)) return { coins: { 'coingecko:bittensor': { price: 167.33 } } };
     if (/llama/.test(u)) return { coins: { [`ethereum:${WTAO}`]: { decimals: 9, symbol, price: w.price, confidence } } };
@@ -35,7 +38,8 @@ function chain({ price = 60, change = -65, symbol = 'wTAO', confidence = 0.99, d
   } };
   return w;
 }
-const run = async (w, sst, hm) => { w.now = at(hm); return (await mints.check({ now: w.now, cfg, sst, http: w.http })).items; };
+const run = async (w, sst, hm) => { w.now = at(hm); return (await mints.check({ now: w.now, cfg, sst, http: w.http, chains: ETH })).items; };
+const ETH = mints.CHAINS.slice(0, 1);
 
 test('wTAO: 값이 빠진 뒤의 대량 발행을 알리고, 더 큰 발행이 나오면 다시 알린다', async () => {
   const w = chain({ price: 170, change: -2 });
@@ -71,9 +75,15 @@ test('토큰화 주식, 믿기 어려운 시세, 작은 발행은 알리지 않�
 test('접속점 하나가 막히면 다음 곳으로, 모두 막히면 어디까지 읽었는지 그대로 둔다', async () => {
   const sst = {};
   assert.equal((await run(chain({ down: ['mevblocker'] }), sst, '15:16')).length, 1);
-  const before = sst.block;
+  const before = sst.chain.ethereum.block;
   await assert.rejects(run(chain({ down: ['mevblocker', 'drpc', 'cloudflare', 'publicnode'] }), sst, '15:25'), /접속점/);
-  assert.equal(sst.block, before);
+  assert.equal(sst.chain.ethereum.block, before);
+  // 베이스·아비트럼이 막혀도 이더리움 알림은 간다
+  const w = chain({ down: ['base', 'arbitrum'] });
+  w.now = at('15:16');
+  const all = await mints.check({ now: w.now, cfg, sst: {}, http: w.http });
+  assert.equal(all.items.length, 1);
+  assert.match(all.note, /베이스 접속점/);
 });
 
 test('거래소 입출금 중단 제목 읽기', () => {
@@ -95,4 +105,28 @@ test('TAO 흐름 재현: 첫 보도, 거래소 중단, 디페깅, 블록 중단�
   assert.deepEqual(got.map((x) => x[0]), ['14:30', '15:00', '15:35', '15:45']);
   assert.equal(got[1][1], '업비트, TAO 입출금 중단');
   assert.equal(storyNeed(['버터네트워크, $280만 해킹 피해 발생'], 5e6), Infinity); // 작은 사고는 그대로 넘긴다
+});
+
+test('시세 집계가 아직 그대로여도 덱스 값이 빠지기 시작하면 바로 알린다', async () => {
+  const w = chain({ price: 173, change: -3 });
+  const sst = {};
+  for (const hm of ['13:50', '13:55', '14:00']) assert.equal((await run(w, sst, hm)).length, 0, hm);
+  w.dex = { price: 158, h1: -9 };
+  const [x] = await run(w, sst, '14:08');
+  assert.equal(x.title, 'wTAO 9,950개 새로 발행, 값 하락 시작');
+  assert.match(x.lines.join('\n'), /158달러\(1시간 -9%/);
+  assert.equal((await run(w, sst, '14:13')).length, 0);
+});
+
+test('설정에 없는 코인도 거래가 활발하면 급변을 알리고, 이유는 낱말 단위로 찾는다 (TAO 14:15~14:30)', async () => {
+  const main = { BTC: { px: 48000, prev: 48000, vol: 9e9 }, TAO: { px: 165.78, prev: 178, vol: 5.8e7 }, BANANA: { px: 94, prev: 100, vol: 1e7 }, DUST: { px: 50, prev: 100, vol: 1e5 } };
+  const watch = [...cfg.prices, ...prices.others(main, cfg.prices)];
+  assert.deepEqual(watch.filter((w) => w.alt).map((w) => [w.code, w.th]), [['TAO', 5], ['BANANA', 8]]);
+  const now = at('14:30');
+  const hits = prices.detect({ now, cur: main, ring: [[now - 15 * M, { BTC: 48000, TAO: 174.59, BANANA: 100, DUST: 100 }]], watch, told: {} });
+  assert.deepEqual(hits.map((h) => h.code), ['TAO']);
+  assert.equal(prices.format(hits, now).title, 'TAO -5.0% (15분 새)');
+  const t = (title) => [{ title, at: now - 5 * M }];
+  assert.match(fromPool({ now, names: ['TAO'], titles: t('암호화폐 커뮤니티서 ‘TAO 해킹설’ 확산') }).t, /해킹설/);
+  assert.equal(fromPool({ now, names: ['OP'], titles: t('코스피 TOP10 종목은') }), null);
 });

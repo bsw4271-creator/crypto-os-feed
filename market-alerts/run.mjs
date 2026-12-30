@@ -141,7 +141,7 @@ export async function tick({ cfg, st, http, send, clock = Date.now, sleep = (ms)
   const { items, sample } = await sweep({ now, cfg, st, http, log });
   for (const x of items)
     if (x.src === 'prices' && x.names) {
-      const why = fromPool({ now, names: x.names, titles: st.src.news?.all ?? [], big: st.src.news?.big ?? [] });
+      const why = fromPool({ now, names: x.names, titles: [...(st.src.news?.all ?? []), ...(st.src.news?.coin ?? [])], big: x.alt ? [] : st.src.news?.big ?? [] });
       if (why) x.lines = [...(x.lines ?? []), why];
     }
   // 관보 원본과 속보 채널이 같은 일을 알리면 한 번만 보낸다
