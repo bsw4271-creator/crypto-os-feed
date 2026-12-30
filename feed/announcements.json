@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-30T01:47:23.382Z",
+ "generated_at": "2026-12-30T02:47:42.109Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -10,8 +10,30 @@
  ],
  "errors": [],
  "coinbase_baseline_run": false,
- "new_count": 0,
+ "new_count": 2,
  "items": [
+  {
+   "source": "bithumb",
+   "kind": "listing",
+   "category": "이벤트",
+   "title": "빗썸 테더(USDT) 마켓 오픈 기념, 더 많은 주문을 하신 분들께 USDT 리워드를 드립니다!",
+   "url": "https://feed.bithumb.com/notice/1656081",
+   "published_at": "2026-12-30T02:45:54.000Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-30T02:47:42.109Z",
+   "is_new": true
+  },
+  {
+   "source": "bithumb",
+   "kind": "listing",
+   "category": "안내",
+   "title": "빗썸 테더(USDT) 마켓 오픈! 보유한 테더로 수수료 없이 거래하세요.",
+   "url": "https://feed.bithumb.com/notice/1656505",
+   "published_at": "2026-12-30T02:41:28.000Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-30T02:47:42.109Z",
+   "is_new": true
+  },
   {
    "source": "bithumb",
    "kind": "listing",
@@ -268,19 +290,6 @@
    "published_at": "2026-12-23T03:00:00.000Z",
    "tickers": [],
    "first_seen_at": "2026-12-23T04:47:27.532Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "notice",
-   "category": "입출금",
-   "title": "알로라(ALLO) 입출금 일시 중지 안내 (12/24 재개)",
-   "url": "https://feed.bithumb.com/notice/1656380",
-   "published_at": "2026-12-23T02:30:00.000Z",
-   "tickers": [
-    "ALLO"
-   ],
-   "first_seen_at": "2026-12-23T03:47:23.943Z",
    "is_new": false
   }
  ],
