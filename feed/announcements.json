@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-30T08:47:22.847Z",
+ "generated_at": "2026-12-30T09:47:18.966Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -227,33 +227,6 @@
     "NOT"
    ],
    "first_seen_at": "2026-12-24T02:47:21.510Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "warning",
-   "category": "거래유의",
-   "title": "스카이프로토콜(SKY), 유에스디에스(USDS) 거래유의종목 지정 해제",
-   "url": "https://feed.bithumb.com/notice/1656386",
-   "published_at": "2026-12-23T09:30:00.000Z",
-   "tickers": [
-    "SKY",
-    "USDS"
-   ],
-   "first_seen_at": "2026-12-23T09:47:20.778Z",
-   "is_new": false
-  },
-  {
-   "source": "bithumb",
-   "kind": "warning",
-   "category": "거래유의",
-   "title": "제로지(0G) 거래유의종목 지정 연장",
-   "url": "https://feed.bithumb.com/notice/1656387",
-   "published_at": "2026-12-23T09:20:00.000Z",
-   "tickers": [
-    "0G"
-   ],
-   "first_seen_at": "2026-12-23T09:47:20.778Z",
    "is_new": false
   }
  ],
