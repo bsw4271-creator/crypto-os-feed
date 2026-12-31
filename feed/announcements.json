@@ -1,6 +1,6 @@
 {
  "schema_version": 1,
- "generated_at": "2026-12-31T07:47:39.675Z",
+ "generated_at": "2026-12-31T08:47:20.484Z",
  "note": "거래소 공지 묶음. 매시간 GitHub 서버에서 모은다. is_new=true는 이번 실행에서 처음 본 항목. 업비트는 여기 없음(GitHub 서버에서 막힘) → 직접 확인. tickers는 제목에서 뽑은 추정값이라 틀릴 수 있음.",
  "sources_ok": [
   "binance:listing",
@@ -13,6 +13,16 @@
  "new_count": 1,
  "items": [
   {
+   "source": "binance",
+   "kind": "delisting",
+   "title": "Binance Loans Will Delist Collateral Assets: REQ and TUSD on 2027-01-06",
+   "url": "https://www.binance.com/en/support/announcement/8018a51c99cf408085463de26184550b",
+   "published_at": "2026-12-31T08:00:05.337Z",
+   "tickers": [],
+   "first_seen_at": "2026-12-31T08:47:20.484Z",
+   "is_new": true
+  },
+  {
    "source": "bithumb",
    "kind": "delisting",
    "category": "거래지원종료",
@@ -24,7 +34,7 @@
     "PUMPBTC"
    ],
    "first_seen_at": "2026-12-31T07:47:39.675Z",
-   "is_new": true
+   "is_new": false
   },
   {
    "source": "bithumb",
