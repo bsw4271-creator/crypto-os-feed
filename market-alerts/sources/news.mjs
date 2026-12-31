@@ -6,6 +6,7 @@ import { HOUR, MIN, kst } from '../lib/time.mjs';
 import { parseFeed } from '../lib/xml.mjs';
 import { isChannel, parseChannel, splitPosts, unbracket } from '../lib/channel.mjs';
 import { firmEvent, firmItems, firmList } from '../lib/firms.mjs';
+import { warningItems } from '../lib/warnings.mjs';
 import { buzzItems, foreignItems, policyItems, themeItems, wordsOf } from '../lib/themes.mjs';
 
 export const id = 'news';
@@ -282,6 +283,7 @@ export async function check({ now, cfg, sst, http }) {
   sst.coin = (sst.coin ?? []).filter((x) => now - x.at < KEEP);
   sst.halts = (sst.halts ?? []).filter((h) => now - h.t < 6 * HOUR);
   const seen = new Set(sst.all.map((x) => x.id));
+  const coinNew = [];
   for (const x of lists.flat()) {
     if (!x.title || !x.at || now - x.at > KEEP || x.at - now > 10 * MIN) continue;
     const all = createHash('sha1').update(`${x.o}|${x.title}`).digest('hex').slice(0, 12);
@@ -289,7 +291,10 @@ export async function check({ now, cfg, sst, http }) {
       seen.add(all);
       sst.all.push({ id: all, o: x.o, title: x.title.slice(0, 200), url: x.url, at: x.at, use: x.use, isNew: true, ...(x.old ? { old: true } : {}) });
     }
-    if (x.coin && !sst.coin.some((c) => c.title === x.title)) sst.coin.push({ title: x.title.slice(0, 200), at: x.at }); // 가격 급변의 이유를 찾을 때 쓴다
+    if (x.coin && !sst.coin.some((c) => c.title === x.title.slice(0, 200))) {
+      sst.coin.push({ title: x.title.slice(0, 200), at: x.at }); // 가격 급변의 이유를 찾을 때 쓴다
+      if (!x.old) coinNew.push({ o: x.o, title: x.title.slice(0, 200), url: x.url, at: x.at });
+    }
     const halt = x.coin && !x.old ? haltOf(x.title) : null;
     if (halt && !sst.halts.some((h) => h.t === x.at && h.coin === halt.coin)) sst.halts.push({ ...halt, t: x.at, o: x.o, u: x.url });
     if (x.use !== '뉴스' && x.use !== '사고') continue;
@@ -316,6 +321,12 @@ export async function check({ now, cfg, sst, http }) {
   });
   const halted = haltItems({ now, halts: sst.halts, cand: sst.cand });
   if (!first) items.push(...halted);
+  // 이용자가 할 일이 있는 보안 경고. 이미 사고로 알린 일이면 또 알리지 않는다
+  sst.warned = (sst.warned ?? []).filter((x) => now - x.t < 24 * HOUR);
+  const doneNow = items.map((x) => x.title);
+  const warned = warningItems({ now, posts: first ? [] : coinNew.filter((x) => !doneNow.includes(x.title)), told: sst.warned, room: 10 - sst.warned.length });
+  for (const x of warned) sst.stories.push({ t: now, w: tokens(x.title) });
+  items.push(...warned);
   items.push(...extras({ now, cfg, sst, first, sent: items }));
   sst.at = now;
   sst.ready = true;
