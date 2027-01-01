@@ -7,6 +7,7 @@ import { parseFeed } from '../lib/xml.mjs';
 import { isChannel, parseChannel, splitPosts, unbracket } from '../lib/channel.mjs';
 import { firmEvent, firmItems, firmList } from '../lib/firms.mjs';
 import { warningItems } from '../lib/warnings.mjs';
+import { flashItems, flashKnown, flashOf } from '../lib/flash.mjs';
 import { buzzItems, foreignItems, policyItems, themeItems, wordsOf } from '../lib/themes.mjs';
 
 export const id = 'news';
@@ -232,10 +233,19 @@ function extras({ now, cfg, sst, first, sent }) {
   }
   if (sst.firmOn) take('firm', firm);
   sst.firmOn = true;
+  // 군사 속보는 빠른 채널 한 곳만으로 먼저 보내고, 나중에 여러 매체가 같은 단계를 쓰면 되풀이하지 않는다
+  sst.flash = (sst.flash ?? []).filter((x) => now - x.t < 24 * HOUR);
+  const wire = sst.all.filter((x) => x.use === '뉴스' || x.use === '정책');
+  take('flash', flashItems({ now, titles: wire, told: sst.flash, room: room('flash', cfg.flashMax) }));
+  const kinds = (g) => g.map((y) => ({ f: flashOf(y.title), t: y.title })).filter((y) => y.f);
+  const flash = {
+    known: (g) => { const k = kinds(g); return k.length > 0 && k.every((y) => flashKnown(sst.flash, y.f, y.t, now)); },
+    add: (g) => { for (const y of kinds(g)) if (!flashKnown(sst.flash, y.f, y.t, now)) sst.flash.push({ t: now, ...y.f }); },
+  };
   const dup = (t) => { const e = firmEvent(t, firms, { loose: true }); return Boolean(e?.k) && sst.buzz.some((s) => s.k === e.k && now - s.t < COOL); };
-  take('buzz', buzzItems({ now, titles: sst.all.filter((x) => x.use === '뉴스').map((x) => (start ? { ...x, old: false } : x)), stories: sst.buzz, room: room('buzz', cfg.buzzMax), dup }));
+  take('buzz', buzzItems({ now, titles: sst.all.filter((x) => x.use === '뉴스').map((x) => (start ? { ...x, old: false } : x)), stories: sst.buzz, room: room('buzz', cfg.buzzMax), dup, flash }));
   // 상한에 닿으면 조용히 버리지 않고 하루에 한 번 알린다
-  for (const [name, max, ko] of [['policy', cfg.policyMax, '정책'], ['firm', cfg.firmMax, '기업'], ['theme', cfg.themeMax, '테마·급등주'], ['foreign', cfg.foreignMax, '해외 특징주'], ['buzz', cfg.buzzMax, '화제']])
+  for (const [name, max, ko] of [['flash', cfg.flashMax, '군사 속보'], ['policy', cfg.policyMax, '정책'], ['firm', cfg.firmMax, '기업'], ['theme', cfg.themeMax, '테마·급등주'], ['foreign', cfg.foreignMax, '해외 특징주'], ['buzz', cfg.buzzMax, '화제']])
     if (max > 0 && !first && !start && (sst.day[name] ?? 0) >= max && !sst.day[`${name}Full`]) {
       sst.day[`${name}Full`] = true;
       out.push({ key: `full|${name}|${sst.day.ymd}`, icon: 'ℹ️', title: `오늘 ${ko} 알림이 하루 상한 ${max}건에 닿았습니다`, lines: [name === 'buzz' ? '큰 사건은 계속 보내고, 나머지 화제는 자정 뒤에 다시 보냅니다.' : '자정 뒤에 다시 보냅니다.'], url: null, source: '속보 봇', at: now, tag: '봇점검' });

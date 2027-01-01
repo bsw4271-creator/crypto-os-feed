@@ -79,6 +79,7 @@ export function parseConfig(text) {
   const foreignMax = max('해외특징주하루최대', 8);
   const policyMax = max('정책하루최대', 20);
   const firmMax = max('기업하루최대', 30);
+  const flashMax = max('군사속보하루최대', 30);
   const buzzMax = max('화제하루최대', 10);
   const stable = j['스테이블코인_기준'] ?? 1;
   need(typeof stable === 'number' && stable >= 0.3 && stable <= 20, '"스테이블코인_기준"은 0.3에서 20 사이 숫자(%)여야 해요');
@@ -105,7 +106,7 @@ export function parseConfig(text) {
       return { code, id: xyz ? `xyz:${code}` : code, th: v, xyz };
     });
   const prices = [...th('가격급변_코인', false), ...th('가격급변_주식_지수_원자재', true)];
-  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, policyMax, firmMax, mintMin, walletMin, walletStep, wallets, alts: j['가격급변_다른코인도'] !== false, years: new Set(years), dart, prices };
+  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, policyMax, firmMax, flashMax, mintMin, walletMin, walletStep, wallets, alts: j['가격급변_다른코인도'] !== false, years: new Set(years), dart, prices };
 }
 
 export function parseNews(text) {
