@@ -20,3 +20,6 @@ jobs:
       - name: 출처가 열리는지 확인
         run: node market-alerts/run.mjs --probe
         continue-on-error: true
+
+      - name: 진단(임시)
+        run: node market-alerts/diag.mjs
