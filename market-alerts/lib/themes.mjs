@@ -113,7 +113,7 @@ export function policyItems({ now, titles, stories, room }) {
 }
 
 /** 3시간 안에 서로 다른 매체 여러 곳이 같은 일을 쓰면 알린다. 국내 4곳([속보]가 있으면 3곳), 영어 3곳. */
-export function buzzItems({ now, titles, stories, room, dup = () => false }) {
+export function buzzItems({ now, titles, stories, room, dup = () => false, flash = null }) {
   const list = titles.filter((x) => now - x.at < WIN && (urgent(x.title) || !(/[가-힣]/.test(x.title) ? DULL : DULL_EN).test(x.title))).map((x) => ({ ...x, w: wordsOf(x.title), ko: /[가-힣]/.test(x.title) })).filter((x) => x.w.length >= 3).sort((a, b) => a.at - b.at);
   const items = [];
   let used = 0;
@@ -127,7 +127,7 @@ export function buzzItems({ now, titles, stories, room, dup = () => false }) {
     if ((!crisis && outlets.size < (g.every((y) => !y.ko) || flashes ? 3 : 4)) || g.every((y) => y.old)) continue;
     // 이야기의 뼈대: 두 곳 이상이 쓴 낱말
     const core = [...new Set(g.flatMap((y) => y.w))].filter((w) => g.filter((y) => y.w.some((z) => near(z, w))).length >= 2);
-    if (g.some((y) => knownStory(stories, y.w, now)) || knownStory(stories, core, now) || g.some((y) => dup(y.title))) continue;
+    if (g.some((y) => knownStory(stories, y.w, now)) || knownStory(stories, core, now) || g.some((y) => dup(y.title)) || flash?.known(g)) continue;
     // 큰 사건의 이어지는 속보는 90분에 한 번. 그 사이 것은 기록하지 않아, 나중에 새 국면이면 알릴 수 있다
     if (crisis && stories.some((s) => s.crisis && now - s.t < 90 * 60_000 && shared(core, s.w) >= 1)) continue;
     // 상한이 차도 큰 사건, 여섯 곳 넘게 쓴 일, [속보]가 셋 넘게 붙은 일은 보낸다.
@@ -138,6 +138,7 @@ export function buzzItems({ now, titles, stories, room, dup = () => false }) {
     stories.push({ t: now, w: core, ...(crisis ? { crisis: true } : {}) });
     const score = (y) => (y.ko ? 25 : 0) + (crisis && urgent(y.title) ? 30 : 0) + shared(y.w, core) * 10 - Math.max(0, y.title.length - 55);
     const best = [...g].sort((a, b) => score(b) - score(a) || a.at - b.at)[0];
+    flash?.add(g);
     items.push({ key: `buzz|${best.title}`, icon: crisis ? '🚨' : '📰', title: best.title, lines: [`매체 ${outlets.size}곳${outlets.size > 1 ? '이 함께' : ''} 보도`], url: best.url, source: best.o, at: g[0].at, tag: crisis ? '긴급' : '화제', tr: true, now: crisis, free: pass });
   }
   return items;

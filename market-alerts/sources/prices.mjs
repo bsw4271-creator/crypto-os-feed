@@ -9,6 +9,7 @@ export const label = '가격 급변';
 const API = 'https://api.hyperliquid.xyz/info';
 const WINDOW = 62 * MIN;
 const COOL = 6 * HOUR;
+const DAY = 24 * HOUR;
 
 const num = (v) => {
   const x = Number(v);
@@ -41,6 +42,21 @@ export const others = (main, watch) => {
   return Object.entries(main).filter(([k, v]) => !have.has(k) && v.vol >= 3e6).map(([k, v]) => ({ code: k, id: k, th: v.vol >= 2e7 ? 5 : 8, alt: true }));
 };
 
+/**
+ * 또 알릴 만한가. last: { t, ch, h: [알린 시각들] }
+ * 설정에 적은 종목은 6시간에 한 번이고, 더 크게 움직이거나 방향이 바뀌면 그 안에도 알린다.
+ * 그 밖의 코인은 하루 한 번이다. 방향이 바뀌어도 되풀이하지 않고, 지난번의 두 배로 움직일 때만 다시 알린다.
+ * 이레 안에 알린 적이 있으면 그때마다 기준을 절반씩 올린다. 늘 출렁이는 코인은 웬만한 움직임이 새 소식이 아니다.
+ * (2026-12-30 18:35 ~ 2027-01-02 06:40 에 BANANA 한 종목이 23번 울렸다)
+ */
+export function again({ now, w, ch, last }) {
+  if (!last) return true;
+  const size = Math.abs(ch);
+  if (!w.alt) return now - last.t > COOL || size >= 1.5 * Math.abs(last.ch) || (Math.sign(last.ch) !== Math.sign(ch) && now - last.t >= HOUR);
+  const times = (last.h ?? [last.t]).filter((t) => now - t < 7 * DAY).length;
+  return size >= w.th * (1 + 0.5 * times) && (now - last.t >= DAY || size >= 2 * Math.abs(last.ch));
+}
+
 export function detect({ now, cur, ring, watch, told }) {
   const hits = [];
   const off = weekend(now);
@@ -56,13 +72,11 @@ export function detect({ now, cur, ring, watch, told }) {
       if (!best || Math.abs(ch) > Math.abs(best.ch)) best = { ch, mins: Math.round(age / MIN) };
     }
     if (!best || Math.abs(best.ch) < w.th) continue;
-    const last = told[w.id];
-    const again = !last || now - last.t > COOL || Math.sign(last.ch) !== Math.sign(best.ch) || Math.abs(best.ch) >= 1.5 * Math.abs(last.ch);
     // 직전 세 번(약 15분) 값이 똑같이 멈춰 있다가 뛰었으면 배당·분할 조정이거나 시세가 멈췄던 것일 수 있다
     // (2026-12-15 EWY가 몇 시간 멈췄다가 한 번에 -9.1%로 바뀐 실제 사례. 같은 시각 코스피200은 -1.2%)
     const near = ring.filter(([t]) => now - t >= 2 * MIN && now - t <= 22 * MIN).map(([, s]) => s[w.id]).filter(Boolean).slice(-3);
     const frozen = w.xyz && near.length === 3 && near.every((x) => x === near[0]);
-    if (again) hits.push({ ...w, ...best, px: p.px, day: p.prev ? (p.px / p.prev - 1) * 100 : null, frozen });
+    if (again({ now, w, ch: best.ch, last: told[w.id] })) hits.push({ ...w, ...best, px: p.px, day: p.prev ? (p.px / p.prev - 1) * 100 : null, frozen });
   }
   return hits.sort((a, b) => Math.abs(b.ch) / b.th - Math.abs(a.ch) / a.th);
 }
@@ -102,8 +116,11 @@ export async function check({ now, cfg, sst, http }) {
   sst.told ??= {};
   const watch = [...cfg.prices, ...(cfg.alts ? others(main, cfg.prices) : [])];
   const hits = detect({ now, cur, ring: sst.ring, watch, told: sst.told });
-  for (const h of hits) sst.told[h.id] = { t: now, ch: Math.round(h.ch * 100) / 100 };
-  for (const [k, v] of Object.entries(sst.told)) if (now - v.t > 24 * HOUR) delete sst.told[k];
+  for (const h of hits) {
+    const was = sst.told[h.id];
+    sst.told[h.id] = { t: now, ch: Math.round(h.ch * 100) / 100, ...(h.alt ? { h: [...(was ? was.h ?? [was.t] : []), now].filter((t) => now - t < 7 * DAY) } : {}) };
+  }
+  for (const [k, v] of Object.entries(sst.told)) if (now - v.t > 7 * DAY) delete sst.told[k];
   const snap = {};
   for (const w of watch) if (cur[w.id]) snap[w.id] = cur[w.id].px;
   sst.ring = [...sst.ring.filter(([t]) => now - t <= WINDOW), [now, snap]];
