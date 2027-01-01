@@ -35,6 +35,7 @@ function world() {
     [/press_all/, rss('FRB', [])],
     [/federalregister\.gov/, { count: 0, results: [] }],
     [/api\.hyperliquid\.xyz/, (u, init) => {
+      if (JSON.parse(init.body).type === 'clearinghouseState') return { assetPositions: [] };
       const dex = JSON.parse(init.body).dex;
       const list = dex ? codes.xyz : codes.main;
       return [{ universe: list.map((n) => ({ name: dex ? `xyz:${n}` : n })) }, list.map((n) => ctx(n === 'NVDA' ? w.nvda : 100))];

@@ -12,6 +12,7 @@ export const SOURCE_IDS = {
   고래입금: 'whales',
   미국관보: 'fedreg',
   대량발행: 'mints',
+  지갑추적: 'traders',
   전종목공시: 'filings',
   해외급등주: 'overseas',
   스테이블코인: 'stables',
@@ -63,6 +64,10 @@ export function parseConfig(text) {
   need(typeof mintMin === 'number' && mintMin > 0, '"대량발행_최소달러"는 0보다 큰 숫자여야 해요');
   const whaleMin = j['고래_최소개수'] ?? 3000;
   need(typeof whaleMin === 'number' && whaleMin > 0, '"고래_최소개수"는 0보다 큰 숫자여야 해요');
+  const walletMin = j['추적지갑_최소달러'] ?? 1e5;
+  need(typeof walletMin === 'number' && walletMin > 0, '"추적지갑_최소달러"는 0보다 큰 숫자여야 해요');
+  const walletStep = j['추적지갑_변화율'] ?? 20;
+  need(typeof walletStep === 'number' && walletStep >= 5 && walletStep <= 100, '"추적지갑_변화율"은 5에서 100 사이 숫자(%)여야 해요');
   const coinNewsMax = j['코인뉴스하루최대'] ?? 5;
   need(Number.isInteger(coinNewsMax) && coinNewsMax >= 0, '"코인뉴스하루최대"는 0 이상의 정수여야 해요');
   const max = (key, d) => {
@@ -88,13 +93,19 @@ export function parseConfig(text) {
     need(/^\d{8}$/.test(String(corp)), `"한국공시_종목"의 ${name} 번호는 따옴표 안 8자리여야 해요`);
     return { name, corp: String(corp) };
   });
+  const wallets = map('추적지갑').map(([name, address]) => {
+    need(/^0x[0-9a-f]{40}$/i.test(String(address)), `"추적지갑"의 ${name} 주소는 0x로 시작하는 42자리여야 해요`);
+    return { name, address: String(address).toLowerCase() };
+  });
+  need(wallets.length <= 10, '"추적지갑"은 10개까지 넣을 수 있어요');
+  need(new Set(wallets.map((w) => w.address)).size === wallets.length, '"추적지갑"에 같은 주소가 두 번 있어요');
   const th = (key, xyz) =>
     map(key).map(([code, v]) => {
       need(typeof v === 'number' && v > 0 && v <= 100, `"${key}"의 ${code} 기준은 0보다 큰 숫자(%)여야 해요`);
       return { code, id: xyz ? `xyz:${code}` : code, th: v, xyz };
     });
   const prices = [...th('가격급변_코인', false), ...th('가격급변_주식_지수_원자재', true)];
-  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, policyMax, firmMax, mintMin, alts: j['가격급변_다른코인도'] !== false, years: new Set(years), dart, prices };
+  return { on, sound, quiet, newsMax, coinNewsMax, stable, hackMin, whaleMin, themeMax, foreignMax, buzzMax, policyMax, firmMax, mintMin, walletMin, walletStep, wallets, alts: j['가격급변_다른코인도'] !== false, years: new Set(years), dart, prices };
 }
 
 export function parseNews(text) {
