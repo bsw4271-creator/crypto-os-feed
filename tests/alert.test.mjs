@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { alertStep, keyOf } from '../lib/alert.mjs';
+import { BUY_DAYS, alertStep, buyDayDue, keyOf } from '../lib/alert.mjs';
 import { STATE_FILE, run, sendTelegram } from '../alert.mjs';
 
 const H = 3600000;
@@ -100,6 +100,35 @@ test('bot trouble: once per problem, again when it changes, and when it clears',
   assert.equal(keyOf('가격 40.1 < 진입가의 65% — 비상 청산선'), keyOf('가격 39.8 < 진입가의 65% — 비상 청산선'));
 });
 
+// every signal and the watch fresh at t, nothing flipped
+const quiet = (t) => files({ signals: { BTC: sig('방어', { closed: t - H }), ETH: sig('방어', { closed: t - H }), HYPE: sig('정상', { closed: t - H }) }, watch: watch({ checked_at: iso(t) }) });
+
+test('planned HYPE buy day: told once from 09:00 KST, no amount in it, silent on other days', () => {
+  const at = (s) => Date.parse(`${s}+09:00`);
+  const step = (told, s) => alertStep(told, quiet(at(s)), at(s));
+  assert.equal(step(start(), '2027-01-04T08:47:00').text, '');
+  const a = step(start(), '2027-01-04T09:47:00');
+  assert.match(a.text, /^🛒 \[HYPE 현물\] 1\/4 보유 절반 예정 매수일입니다\n/);
+  assert.match(a.text, /보유 절반의 1\/4 회차 금액[\s\S]*규칙 절반 금액이 아닙니다[\s\S]*승인되지 않았으면/);
+  assert.doesNotMatch(a.text, /달러|USD|\$|\d{3}/, 'public repository: no amounts');
+  assert.equal(step(a.told, '2027-01-04T10:47:00').text, '');
+  const idle = step(a.told, '2027-01-07T09:47:00');
+  assert.equal(idle.text, '');
+  assert.match(step(idle.told, '2027-01-11T09:47:00').text, /1\/11 보유 절반/);
+  assert.match(step(idle.told, '2027-01-18T23:47:00').text, /1\/18 보유 절반/, 'a late run still tells it');
+  assert.equal(step(start(), '2027-01-05T09:00:00').text, '', 'over after a day');
+  assert.equal(step(start(), '2027-01-25T09:47:00').text, '', 'nothing after the last day');
+  assert.deepEqual(BUY_DAYS.map((d) => buyDayDue(at(`${d}T09:00:00`))), BUY_DAYS);
+});
+
+test('buy day comes along with a flip and with the first hello', () => {
+  const t = Date.parse('2027-01-04T00:47:00Z');
+  const f = quiet(t);
+  f.signals.HYPE = sig('방어', { at: '2027-01-04T00:00:00.000Z', closed: t - H });
+  assert.match(alertStep(start(), f, t).text, /정상 → 방어[\s\S]*규칙 절반 매도[\s\S]*예정 매수일/);
+  assert.match(alertStep(null, quiet(t), t).text, /연결됐습니다[\s\S]*예정 매수일/);
+});
+
 const env = { TELEGRAM_BOT_TOKEN: ' 123:AbC_d-e\n', TELEGRAM_CHAT_ID: ' 456 ' };
 function box(f) {
   const dir = mkdtempSync(join(tmpdir(), 'alert-'));
@@ -137,6 +166,20 @@ test('a failed send is kept and sent by the next run; the run reports failure', 
   const before = readFileSync(join(b.dir, STATE_FILE), 'utf8');
   assert.equal(await go(T0 + 2 * H, () => assert.fail('nothing new')), 0);
   assert.equal(readFileSync(join(b.dir, STATE_FILE), 'utf8'), before, 'a quiet run does not touch the file');
+});
+
+test('a buy day reminder that failed to go out is sent by the next run', async () => {
+  const t = Date.parse('2027-01-04T00:47:00Z');
+  const b = box(files());
+  const sent = [];
+  const go = (nowMs, send) => run({ dir: b.dir, env, nowMs, send, log: () => {} });
+  await go(T0, async () => {});
+  b.put(quiet(t));
+  assert.equal(await go(t, async () => { throw new Error('TELEGRAM_HTTP_502'); }), 1);
+  assert.equal(b.state().told.buy_day, '');
+  assert.equal(await go(t + H, async (m) => sent.push(m.text)), 0);
+  assert.match(sent[0], /예정 매수일/);
+  assert.equal(b.state().told.buy_day, '2027-01-04');
 });
 
 test('a damaged record fails loudly instead of saying hello every hour', async () => {

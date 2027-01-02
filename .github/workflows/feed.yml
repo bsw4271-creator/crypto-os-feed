@@ -44,7 +44,7 @@ jobs:
         run: node watch.mjs --out signals
         env:
           GROK_HL_ADDRESS: ${{ secrets.GROK_HL_ADDRESS }}
-      # One message only when a signal flips, a signal file breaks, or the bot watch raises an alert (lib/alert.mjs).
+      # One message only when a signal flips, a signal file breaks, the bot watch raises an alert, or a planned buy day comes (lib/alert.mjs).
       # Skipped until both secrets exist. What was already told is kept in signals/telegram_state.json, saved below.
       - name: Telegram alert
         id: alert

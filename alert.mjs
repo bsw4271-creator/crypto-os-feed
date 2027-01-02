@@ -1,4 +1,4 @@
-// Sends one Telegram message when a signal flips or something breaks (what and when: lib/alert.mjs).
+// Sends one Telegram message when a signal flips, something breaks or a planned buy day comes (what and when: lib/alert.mjs).
 // Runs inside the hourly feed workflow, after signal.mjs and watch.mjs. Plain fetch to one address, no AI, no orders.
 // Needs two repository secrets, TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID; without them it does nothing.
 // Neither value is ever printed or written, only error codes are: this repository and its run logs are public.
